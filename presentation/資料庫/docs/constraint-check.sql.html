@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><link rel="stylesheet" href="../../style.css"><title>docs/constraint-check.sql ｜ CinePass</title></head><body><main><nav><a class="logo" href="../../index.html">CinePass <small>V4.1　回上台入口</small></a><div class="links"><a href="../../index.html#db">資料庫</a><a href="../../index.html#web">網站試用</a></div></nav><article class="sheet" id="top"><h1>docs/constraint-check.sql</h1><p><a href="conflict-protection.md.html#s6">第 6 節　查核方法與 17 行預期結果</a></p><div class="box src"><span class="stamp">Trial1445</span>以下示例以試包內層的完整 CinePass 目錄為準。此頁僅供查閱。　<a href="../原文/CinePass/docs/constraint-check.sql" download>取用原檔 ↓</a></div><pre><code>-- CinePass V4.1 Trial1445 | SQLite 3.42+
+-- 在 CinePass 目錄用全新記憶體庫執行，不需啟動網站。
+-- sqlite3 -init /dev/null -bail :memory: &quot;.read backend/schema.sql&quot; &quot;.read docs/constraint-check.sql&quot;
+-- 本檔僅查詢。預期 S01 至 S15 的 observed 和 expected 相同，末欄均為 OK。
+-- 這 15 項是結構檢查，與教材的 15 種交易情境 C1 至 C15 分開。
+WITH
+objects AS (SELECT type, name, tbl_name, sql FROM sqlite_schema),
+unique_keys AS (
+  SELECT t.name AS tbl, i.name AS idx,
+         (SELECT group_concat(name, &#x27;,&#x27;) FROM
+             (SELECT name FROM pragma_index_info(i.name) ORDER BY seqno)) AS cols
+  FROM objects t JOIN pragma_index_list(t.name) AS i
+  WHERE t.type=&#x27;table&#x27; AND i.&quot;unique&quot;=1 AND i.partial=0
+),
+checks(id, item, observed, expected) AS (
+  VALUES
+  (&#x27;S01&#x27;,&#x27;業務表&#x27;,(SELECT count(*) FROM objects WHERE type=&#x27;table&#x27; AND name NOT GLOB &#x27;sqlite_*&#x27;),16),
+  (&#x27;S02&#x27;,&#x27;明示索引&#x27;,(SELECT count(*) FROM objects WHERE type=&#x27;index&#x27; AND sql IS NOT NULL),5),
+  (&#x27;S03&#x27;,&#x27;自動索引&#x27;,(SELECT count(*) FROM objects WHERE type=&#x27;index&#x27; AND sql IS NULL),16),
+  (&#x27;S04&#x27;,&#x27;外鍵已啟用&#x27;,(SELECT foreign_keys FROM pragma_foreign_keys),1),
+  (&#x27;S05&#x27;,&#x27;同場同座複合主鍵&#x27;,(SELECT count(*) FROM pragma_table_info(&#x27;showtime_seats&#x27;)
+     WHERE (name=&#x27;showtime_id&#x27; AND pk=1) OR (name=&#x27;seat_id&#x27; AND pk=2)),2),
+  (&#x27;S06&#x27;,&#x27;訂單與場次複合外鍵&#x27;,(SELECT count(*) FROM pragma_foreign_key_list(&#x27;showtime_seats&#x27;) a
+     JOIN pragma_foreign_key_list(&#x27;showtime_seats&#x27;) b ON a.id=b.id
+     WHERE a.&quot;table&quot;=&#x27;orders&#x27; AND a.&quot;from&quot;=&#x27;order_id&#x27; AND a.&quot;to&quot;=&#x27;id&#x27;
+       AND b.&quot;from&quot;=&#x27;showtime_id&#x27; AND b.&quot;to&quot;=&#x27;showtime_id&#x27;),1),
+  (&#x27;S07&#x27;,&#x27;同單同座唯一&#x27;,(SELECT count(*) FROM unique_keys WHERE tbl=&#x27;order_items&#x27; AND cols=&#x27;order_id,seat_id&#x27;),1),
+  (&#x27;S08&#x27;,&#x27;每單至多一筆付款&#x27;,(SELECT count(*) FROM unique_keys WHERE tbl=&#x27;payments&#x27; AND cols=&#x27;order_id&#x27;),1),
+  (&#x27;S09&#x27;,&#x27;每明細至多一票&#x27;,(SELECT count(*) FROM unique_keys WHERE tbl=&#x27;tickets&#x27; AND cols=&#x27;item_id&#x27;),1),
+  (&#x27;S10&#x27;,&#x27;票券識別值唯一&#x27;,(SELECT count(*) FROM unique_keys WHERE tbl=&#x27;tickets&#x27; AND cols=&#x27;token&#x27;),1),
+  (&#x27;S11&#x27;,&#x27;每場至多一份快照&#x27;,(SELECT count(*) FROM unique_keys WHERE tbl=&#x27;seat_snapshots&#x27; AND cols=&#x27;showtime_id&#x27;),1),
+  (&#x27;S12&#x27;,&#x27;快照更新保護&#x27;,(SELECT count(*) FROM objects WHERE type=&#x27;trigger&#x27; AND tbl_name=&#x27;seat_snapshots&#x27;
+     AND name=&#x27;snapshot_immutable&#x27;),1),
+  (&#x27;S13&#x27;,&#x27;跨表與狀態觸發器&#x27;,(SELECT count(*) FROM objects WHERE type=&#x27;trigger&#x27; AND name GLOB &#x27;*_v1&#x27;),18),
+  (&#x27;S14&#x27;,&#x27;外鍵異常列&#x27;,(SELECT count(*) FROM pragma_foreign_key_check),0),
+  (&#x27;S15&#x27;,&#x27;完整性異常列&#x27;,(SELECT count(*) FROM pragma_integrity_check WHERE integrity_check&lt;&gt;&#x27;ok&#x27;),0)
+)
+SELECT id, item, observed, expected, CASE WHEN observed=expected THEN &#x27;OK&#x27; ELSE &#x27;CHECK&#x27; END AS result
+FROM checks ORDER BY id;
+
+-- C12 示意：以同一影廳、同一天的分鐘數比較半開區間，前場 19:30 開演，片長 112 分鐘。
+-- 預期 19:31|重疊、21:22|相接。只示範時段計算，未呼叫後端或新增場次。
+WITH next_show(label, start_min) AS (VALUES (&#x27;19:31&#x27;,19*60+31),(&#x27;21:22&#x27;,21*60+22))
+SELECT label, CASE WHEN start_min&lt;19*60+30+112 THEN &#x27;重疊&#x27; ELSE &#x27;相接&#x27; END AS example
+FROM next_show ORDER BY start_min;
+</code></pre><footer><a href="#top">回本頁開頭</a><a href="../../index.html">回上台入口</a></footer></article></main></body></html>

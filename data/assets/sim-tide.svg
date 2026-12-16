@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1200" viewBox="0 0 800 1200" xml:lang="zh-Hant" role="img" aria-labelledby="title desc">
+  <title id="title">潮汐書店｜模擬電影海報</title>
+  <desc id="desc">晚霞下的海岸書店亮起暖燈，浪花從攤開的書頁間湧出。</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#103552"/><stop offset=".52" stop-color="#598d9a"/><stop offset="1" stop-color="#ffb080"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#398e92"/><stop offset="1" stop-color="#071f38"/>
+    </linearGradient>
+    <pattern id="books" width="52" height="45" patternUnits="userSpaceOnUse">
+      <path fill="#ffd697" d="M0 0h52v45H0z"/>
+      <path fill="#994e3e" d="M0 11h8v32H0zm33 5h9v27h-9z"/>
+      <path fill="#405767" d="M10 7h7v36h-7zm9 5 6-2 8 31-6 2zM0 41h52v4H0z"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h800v620H0z"/>
+  <g fill="#fff1cf" text-anchor="middle" font-family="Songti TC,PMingLiU,serif">
+    <text x="400" y="194" font-size="136" font-weight="700">潮汐書店</text>
+    <text x="400" y="270" font-size="30" letter-spacing="6">退潮以後，誰來還書？</text>
+  </g>
+  <circle cx="602" cy="522" r="125" fill="#ffebae"/>
+  <path fill="#ffe8bf" opacity=".6" d="M390 455h410v8zm100 39h310v-9zM0 367l315 11H0z"/>
+  <path fill="none" stroke="#214459" stroke-width="6" d="M340 380q22-5 36 10 6-20 30-25m27-35q16-4 25 9 8-15 23-17m-68 105q14-4 23 7 4-15 20-18"/>
+  <path fill="#526775" d="M800 530l-53 20-37 34-63 9-47 27h200z"/>
+  <path fill="url(#sea)" d="M0 612h800v588H0z"/>
+  <path fill="#ffc689" d="M465 618h260l-98 6 63 10-196 2 89-9zm35 33h203l-97 9zm35 25h133l-90 8 70 8h-91l44-9zm31 41h77l-65 6z"/>
+  <path fill="#102f42" d="M0 677l405 9 78 35 53 59-100-7-66 57-180 16L0 913z"/>
+  <path fill="#edaa72" d="M78 545l154-120 154 120v162H78z"/>
+  <path fill="#193644" d="M99 506v-71h42v44l91-77 186 147h-48L232 442 91 549H47zm-21 44h308v17H78zm0 135h308v22H78z"/>
+  <circle cx="232" cy="502" r="24" fill="#ffedb6" stroke="#193644" stroke-width="9"/>
+  <path fill="url(#books)" stroke="#193644" stroke-width="10" d="M99 581h144v94H99z"/>
+  <path fill="#193644" d="M266 576h97v127h-97z"/>
+  <path fill="#ffdb8c" d="M278 588h72v69h-72zM278 668h9v9h-9z"/>
+  <path fill="#ffcc83" opacity=".56" d="M275 707h82l81 46-153-16z"/>
+  <path fill="#53b8b2" d="M0 881q95 13 178-10t179-13q-93 12-131 38l155 74q166-184 419-159v146q-204-74-400 96Q181 922 0 967z"/>
+  <path fill="none" stroke="#cdf4de" stroke-width="7" d="M0 881q95 13 178-10t179-13M400 955q197-172 400-144M0 909l162-14m485-135 153-9M379 833l88-8m78 18 115-23"/>
+  <path fill="#c76543" d="M72 967q177-7 328 58 154-79 328-58l-51 110q-171-11-277 39-127-47-277-39z"/>
+  <path fill="#ffefc3" d="M80 939q190-18 320 82 130-100 320-82l-54 120q-151-8-266 42-115-50-266-42z"/>
+  <path fill="#e7b777" d="M80 939q176 4 320 82v80q-79-91-320-162m640 0q-176 4-320 82v80q79-91 320-162"/>
+  <path fill="#fff8dd" d="M400 1021Q287 877 122 887l-23 57q191 6 301 132 110-126 301-132l-23-57q-165-10-278 134"/>
+  <path fill="#ce5141" d="M505 1026l30-15 28 114-24-12-17 23z"/>
+  <text x="400" y="1170" fill="#dfecde" font-family="sans-serif" font-size="28" text-anchor="middle" letter-spacing="5">模擬電影</text>
+</svg>

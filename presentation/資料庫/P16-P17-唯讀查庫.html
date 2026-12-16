@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><link rel="stylesheet" href="../style.css"><title>P16、P17 唯讀查庫對照 ｜ CinePass</title>
+<style>main{max-width:1110px}.sheet h2{margin-top:1.3em}.sheet .box p{margin:4px 0}.sheet .box{border-radius:12px;padding:16px 20px}.sheet .sum td:not(:first-child),.sheet .sum th:not(:first-child){text-align:right;min-width:76px;font-variant-numeric:tabular-nums}.sheet .sum td:first-child{min-width:188px}.sheet table{line-height:1.5}.sheet td{vertical-align:top}.sheet .source td:first-child{font-weight:700}.sheet .source td:nth-child(2){width:42%}.sheet summary{font-size:17px}.sheet .links{gap:12px 18px}.sheet h1{margin:8px 0}.sheet .stamp{font-weight:700}@media(max-width:650px){.sheet .source th,.sheet .source td{min-width:110px}.sheet .source td:nth-child(2){min-width:190px}.sheet td,.sheet th{padding:8px}main{padding-inline:10px}.sheet{padding:18px}}@media print{.sheet h2{margin-top:.9em}.sheet .sum td,.sheet .sum th{min-width:0!important}.sheet .links,details{display:none}}@media screen and (max-width:720px){.sheet .sum td,.sheet .sum th{font-size:14px;padding:7px 5px}.sheet .sum td:first-child{min-width:144px}.sheet .sum td:not(:first-child),.sheet .sum th:not(:first-child){min-width:58px}.sheet .sum td:first-child,.sheet .sum th:first-child{position:sticky;left:0;background:#e3f3f2}}@media print{.sheet .sum{break-inside:avoid}}</style></head>
+<body><main><nav><a class="logo" href="../index.html#db">CinePass <small>回資料庫</small></a><div class="links"><a href="../講者資料/講者提示.html">講者提示</a><a href="../離線講解.html">離線講解</a></div></nav>
+<article class="sheet"><div class="eyebrow">P16、P17　／　講者專用　·　可攜版</div>
+<h1>同樣是 5180，先確認是哪一站</h1>
+<div class="box"><p><strong>已開彩排站，或無法確認啟動來源？請停在這裡。</strong></p>
+<p>不要再開第二站、停止服務或重建資料庫。保留現場庫，不查庫、不做示範交易。直接用下方的模擬數字講解。</p></div>
+<div class="links"><a class="button" href="交易摘要.html" target="_blank" rel="noopener">開啟無碼投影摘要 ↗</a><a href="#source">私下辨識啟動來源 ↓</a></div>
+<p class="muted">只分享摘要分頁。不要投影終端機、帳號、密碼、訂單畫面、票碼、QR 碼或完整查詢紀錄。</p>
+<h2 id="summary">P17　三次模擬，分開看帳與票</h2><p class="muted">以下為原版隔離測試紀錄，供可攜版講解參考。可攜版的自動測試另驗兩筆訂單，各核銷第一張票，共兩張。課堂示範只核銷 F8 一張。這些結果分開計算。</p>
+<p><strong>兩次都收了 900 元，為什麼核銷數不同？</strong>場次 6 在出票後結束測試。場次 3 另做了核銷，只有 F8 使用了一次。三列來自不同測試庫，不能相加。</p>
+<div class="table"><table class="sum"><thead><tr><th scope="col">模擬情境</th><th scope="col">已付訂單</th><th scope="col">成功付款</th><th scope="col">總額</th><th scope="col">出票</th><th scope="col">核銷</th></tr></thead><tbody>
+<tr><td>七張離線圖<br>F8 單票</td><td>1 單</td><td>1 筆</td><td>300 元</td><td>1 張</td><td>0 張</td></tr>
+<tr><td>瀏覽器　12/17 場次 6<br>19:30　兩位會員搶位</td><td>2 單</td><td>2 筆</td><td>900 元</td><td>3 張</td><td>0 張</td></tr>
+<tr><td>獨立容器　12/16 場次 3<br>19:30　後端核銷與查庫</td><td>2 單</td><td>2 筆</td><td>900 元</td><td>3 張</td><td><strong>1 張</strong></td></tr>
+</tbody></table></div>
+<p><strong>離線圖。</strong>訪客只選了 F8，另一位會員先保留並付款。後台顯示一張未核銷票。這七張圖依試用頁面重繪。</p>
+<p><strong>場次 6。</strong>兩位模擬會員同搶 F8。390 像素寬的頁面成功保留 F8，付款 300 元。320 像素寬的頁面收到拒絕後，改選 F5、F6，一起下單，共 600 元。測試使用合成身分登入，票碼與 QR 碼已遮除，未測登入表單或核銷頁。</p>
+<p><strong>場次 3。</strong>獨立容器透過後端介面（API）完成兩筆付款，F8 為 300 元，F5、F6 合計 600 元。F8 首次核銷成功，重試遭拒。重啟前後，全庫及指定兩單的查詢結果一致。</p>
+<p class="muted">無碼投影摘要只列「離線圖」和「完整教材」。後者的數字對應場次 3，切勿用來說明場次 6 已核銷。三案均使用同廠 Trial1445 模擬資料，未做跨廠商介面驗收。</p>
+<h2>P16　金額按訂單算，票數按明細算</h2>
+<p><strong>Q12 每個座位列一筆。</strong>F5、F6 同屬一單，兩列都顯示訂單總額 600 元，這筆金額只算一次。用 Q13 核對已付訂單、Q15 核對成功付款、Q16 核對票數。Q17 統計全庫，若已有其他交易，要比較前後差額。</p>
+<h2 id="source">私下核對啟動來源</h2>
+<p>同一個網址可能對應不同資料庫。先比對原啟動紀錄和掛載來源。兩種容器裡的檔名都可能是 <code>/state/cinepass.sqlite3</code>。</p>
+<div class="table"><table class="source"><thead><tr><th>啟動方式</th><th>辨識依據</th><th>處理方式</th></tr></thead><tbody>
+<tr><td>現場彩排站<br>Docker Compose</td><td><code>cinepass-rehearsal1445</code> 的 <code>web</code> 服務。<code>deploy/rehearsal1445/compose.yaml</code> 將專案的 <code>./state</code> 掛到 <code>/state</code>。</td><td><strong>只辨識，勿開庫。</strong>使用上方摘要。</td></tr>
+<tr><td>A　獨立快啟</td><td>當次啟動的 <code>Trial1445/local-trial1445/trial.sqlite3</code></td><td>只查這次從可攜包啟動的模擬庫。先核對快啟標記。</td></tr>
+<tr><td>B　手動原始碼</td><td>當次啟動的 <code>CINEPASS_DB</code> 絕對路徑</td><td>只供辨識。請用無碼摘要，不要執行下方快啟步驟。</td></tr>
+<tr><td>C　手動 Docker</td><td><code>cinepass-1445-local</code> 使用命名卷 <code>cinepass-1445-state</code>，掛到 <code>/state</code>。</td><td>左列僅供辨識。先前另建容器與獨立資料卷測試過，本次未重測。請勿執行快啟步驟。</td></tr></tbody></table></div>
+<details id="quick"><summary>已確認為本次可攜版獨立快啟，才展開查庫步驟</summary><p><strong>先停止分享。</strong>以下檔案已隨包附在「資料庫／Trial1445-查庫」。請保持同目錄，網頁不會執行程式。</p><div class="links"><a href="Trial1445-查庫/唯讀步驟.txt">講者唯讀步驟</a><a href="Trial1445-查庫/快啟查庫.md">快啟原文</a><a href="Trial1445-查庫/SHA256SUMS-reader">核對原文和程式</a><a href="Trial1445-查庫/SHA256SUMS">查庫區完整清單</a></div><p>這份 <a href="Trial1445-查庫/read1445.py" download>read1445.py</a> 配合教師版來源包 <code>5cb884680458…</code>，收在離線包 <code>8c9de1b70251…</code>。兩個 ZIP 名稱和舊版相同，請解壓到全新位置。保留原資料夾，不要搬入舊庫或改寫版本標記。</p><h3>先確認啟動方式</h3><p>只有本次以 <code>sh start-trial.sh</code> 快啟的獨立模擬庫適用。若正在使用現場彩排站、Docker 或手動原始碼，請停止這份操作。網址與埠號不能辨認資料來源。查核時不用再啟動網站。</p><p>1. 把本說明、查庫工具和 <code>SHA256SUMS-reader</code> 放在一起。在此目錄開終端機，確認兩項都顯示 OK，再記下工具位置。</p><pre><code>shasum -a 256 -c SHA256SUMS-reader
+reader=&quot;$(pwd -P)/read1445.py&quot;</code></pre><p>2. 在同一個終端機切換到本次快啟的 <code>Trial1445</code> 資料夾，應看得到 <code>start-trial.py</code>。在交易前先查一次，記下最大訂單編號及金額。</p><pre><code>python3 -IB &quot;$reader&quot; quick</code></pre><p>3. 用本次的實際訂單編號查明細。下例的 1、2 只是示例。私下核對下單時間、場次、座位及金額。請勿輸入票碼。</p><pre><code>python3 -IB &quot;$reader&quot; quick 1 2</code></pre><p>課堂示例中，F8 一張 300 元，F5、F6 同單共 600 元。只核銷 F8 時，指定訂單最後一行應為 <code>3 ｜ 2 ｜ 900 ｜ 2 ｜ 900 ｜ 3 ｜ 1</code>，依序是明細、已付單、已付總額、成功付款筆數、成功付款總額、票數及已核銷數。全庫的訂單數包含未付款訂單。</p><p>工具先核對 <code>local-trial1445/.trial1445</code>，再唯讀開啟同目錄的 <code>trial.sqlite3</code>。標記用來核對版本，同版多份資料仍須辨認本次目錄。若標記不符、庫不存在或數字不符，立即停止，不要用其他模式繞過檢查。投影只展示去識別的統計，隱藏帳號、個資、路徑、票碼及 QR 碼。</p></details>
+</article><footer><span>離線講解　·　簡報與講述時間不變</span><a href="../index.html#talk">回講者資料</a></footer></main></body></html>

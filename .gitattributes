@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.pdf binary
+*.pptx binary
+*.ttf binary
+*.jpg binary
+*.png binary
+*.zip binary
+# Keep the checksummed teaching bundle byte-for-byte intact.
+presentation/** -text

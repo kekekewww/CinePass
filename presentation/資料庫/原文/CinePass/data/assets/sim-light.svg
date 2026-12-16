@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1200" viewBox="0 0 800 1200" role="img" aria-labelledby="title description">
+  <title id="title">逆光航線（模擬）</title>
+  <desc id="description">一艘帆船穿過群山，逆著夕陽駛向海平線，金色的尾流蜿蜒向夜色深處。</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#07172f"/><stop offset=".39" stop-color="#285271"/>
+      <stop offset=".71" stop-color="#dd776e"/><stop offset="1" stop-color="#ffce77"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#db7160"/><stop offset=".14" stop-color="#694555"/>
+      <stop offset=".4" stop-color="#163049"/><stop offset="1" stop-color="#041022"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#ffdf79"/><stop offset=".54" stop-color="#ff9343" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#ff6644" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sail" x2="1" y2=".4">
+      <stop stop-color="#210f27"/><stop offset=".82" stop-color="#8d3034"/><stop offset="1" stop-color="#f58845"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H800V650H0Z"/>
+  <circle cx="400" cy="526" r="403" fill="url(#aura)"/>
+  <g fill="#fff4da">
+    <path d="M222 107l2 9 8 2-8 2-2 9-2-9-8-2 8-2ZM636 245l2 6 6 2-6 1-2 7-1-7-7-1 7-2Z"/>
+    <circle cx="692" cy="168" r="2"/><circle cx="131" cy="279" r="2"/>
+    <circle cx="351" cy="171" r="1.5"/><circle cx="525" cy="75" r="2"/>
+    <circle cx="439" cy="254" r="2"/><circle cx="81" cy="146" r="1.5"/>
+  </g>
+  <circle cx="400" cy="526" r="200" fill="#ffefb2"/>
+  <g fill="none" stroke="#ffdf9f" opacity=".5">
+    <circle cx="400" cy="526" r="220"/><circle cx="400" cy="526" r="226"/>
+    <path d="M-50 345Q393 318 710 -35" stroke-width="2" stroke-dasharray="6 12"/>
+  </g>
+  <path fill="#be5350" d="M0 457l132 43 68-9 75 39 72 55 66 23 104-46 24 1 97-63 54 6 108-70v217H0Z"/>
+  <path fill="#69374c" d="M0 410l91 33 105 112 60 2 79 55 94 20 114-50 43-2 89-79 125-54v208H0Z"/>
+  <path fill="#17273e" d="M0 490l43 16 54 69 40-6 81 54 101 21h160l86-17 76-52 46 3 54-84 59-31v193H0Z"/>
+  <path fill="url(#sea)" d="M0 650H800V1200H0Z"/>
+  <path fill="#ffce76" d="M256 650h282l-131 8 87 4-38 5 50 2-155 9 93 2-26 8 57 5-137 3 23-6-80-4 92-7-62-6 43-4-51-4 65-6Z"/>
+  <path fill="#ffaf62" d="M401 703c178 45-280 78-161 126 62 25 233 1 365 75-159-52-397-19-411-76-14-55 334-90 207-125Z"/>
+  <path fill="none" stroke="#ffb871" stroke-width="2" d="M404 709c89 39-318 81-216 138 67 37 247 12 326 45M71 705h178m-78 10h161m185-9h162m-147 52h220M40 803h112m307 18h146m-47-9h148"/>
+  <g fill="#0d162a">
+    <path d="M337 681q70 9 132-4l-21 24-86 1Z"/>
+    <path d="M397 423h5v266h-5zM392 452l-84 214 84-9Z"/>
+    <path d="M507 397q13-4 24 7 5-15 22-19-16 9-20 26-12-12-26-14Zm52-32q8-3 15 4 4-10 15-12-10 5-14 17-8-8-16-9Z"/>
+  </g>
+  <path fill="url(#sail)" d="M408 437q88 101 100 227-49-13-100-7Z"/>
+  <path fill="#ffbf5b" d="M408 425l49 12-49 5Z"/>
+  <g text-anchor="middle" fill="#fff2cc" font-family="PingFang TC, Microsoft JhengHei, sans-serif">
+    <rect x="340" y="54" width="120" height="52" rx="26" fill="#ffda8d"/>
+    <text x="400" y="91" font-size="31" font-weight="700" fill="#101c33">模擬</text>
+    <text x="400" y="221" font-size="26" letter-spacing="5">天黑以前，讓海帶我回家。</text>
+    <text x="408" y="1053" font-family="Songti TC, PMingLiU, serif" font-size="144" font-weight="900" letter-spacing="16">逆光航線</text>
+    <text x="405" y="1123" font-size="22" letter-spacing="10" fill="#ffbb78">INTO THE AFTERGLOW</text>
+  </g>
+</svg>

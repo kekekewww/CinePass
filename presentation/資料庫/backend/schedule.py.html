@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><link rel="stylesheet" href="../../style.css"><title>backend/schedule.py ｜ CinePass</title></head><body><main><nav><a class="logo" href="../../index.html">CinePass <small>V4.1　回上台入口</small></a><div class="links"><a href="../../index.html#db">資料庫</a><a href="../../index.html#web">網站試用</a></div></nav><article class="sheet" id="top"><h1>backend/schedule.py</h1><div class="box src"><span class="stamp">Trial1445</span>以下示例以試包內層的完整 CinePass 目錄為準。此頁僅供查閱。　<a href="../原文/CinePass/backend/schedule.py" download>取用原檔 ↓</a></div><pre><code>import json
+from datetime import date
+
+from flask import Blueprint, request
+
+from .core import (current_user, fail, iso, require_unique_show, sale_blocks,
+                   slot_key, transaction)
+from .orders import expire
+from .posters import POSTERS, poster_file
+
+bp = Blueprint(&quot;schedule&quot;, __name__, url_prefix=&quot;/api&quot;)
+
+_ACTIVE = &quot;&quot;&quot;
+    FROM showtimes s JOIN movies m ON m.id=s.movie_id
+    JOIN cinemas c ON c.id=s.cinema_id JOIN auditoriums a ON a.id=s.auditorium_id
+    WHERE s.active AND m.active AND c.active AND a.active
+&quot;&quot;&quot;
+
+
+@bp.get(&quot;/cinemas&quot;)
+def cinemas():
+    with transaction() as (db, _):
+        rows = db.execute(&quot;SELECT id,name,source FROM cinemas WHERE active ORDER BY id&quot;)
+        return {&quot;cinemas&quot;: list(map(dict, rows))}
+
+
+@bp.get(&quot;/movies&quot;)
+def movies():
+    with transaction() as (db, _):
+        rows = db.execute(
+            &quot;&quot;&quot;SELECT id,title,duration_minutes,rating,synopsis,source,poster
+               FROM movies WHERE active AND instr(lower(title),lower(?)) ORDER BY id&quot;&quot;&quot;,
+            (request.args.get(&quot;q&quot;, &quot;&quot;).strip(),))
+        movies = list(map(dict, rows))
+    public = {name: &quot;/data/&quot; + name for name in POSTERS if poster_file(name)}
+    for movie in movies:
+        movie[&quot;poster&quot;] = public.get(movie[&quot;poster&quot;])
+    return {&quot;movies&quot;: movies}
+
+
+@bp.get(&quot;/showtimes&quot;)
+def showtimes():
+    query = &quot;&quot;&quot;
+        SELECT s.id,s.movie_id,m.title,s.cinema_id,c.name cinema,s.auditorium_id,a.name auditorium,
+               s.starts_at,s.version,s.source,s.surcharge,s.seat_status,s.price_status,
+               (SELECT count(*) FROM showtime_seats ss
+                WHERE ss.showtime_id=s.id AND ss.status=&#x27;available&#x27;) available
+    &quot;&quot;&quot; + _ACTIVE
+    args = []
+    for field in (&quot;movie_id&quot;, &quot;cinema_id&quot;):
+        if field in request.args:
+            value = request.args.get(field, type=int)
+            if not value or not 0 &lt; value &lt; 2**63:
+                fail(400, &quot;invalid_id&quot;, &quot;查詢編號須為正整數&quot;)
+            args.append(value)
+            query += f&quot; AND s.{field}=?&quot;
+    if &quot;date&quot; in request.args:
+        try:
+            day = date.fromisoformat(request.args[&quot;date&quot;])
+        except ValueError:
+            fail(400, &quot;invalid_date&quot;, &quot;日期格式應為 YYYY-MM-DD&quot;)
+        query += &quot; AND substr(s.starts_at,1,10)=?&quot;
+        args.append(day.isoformat())
+    with transaction() as (db, now):
+        expire(db, now)
+        blocked = sale_blocks(db, now)
+        shows = []
+        for row in db.execute(query + &quot; ORDER BY s.starts_at,s.id&quot;, args):
+            show = dict(row)
+            prices = db.execute(
+                &quot;SELECT id,name,amount FROM ticket_prices WHERE showtime_id=? AND active ORDER BY id&quot;,
+                (row[&quot;id&quot;],))
+            show[&quot;prices&quot;] = list(map(dict, prices))
+            key = slot_key(show[&quot;auditorium_id&quot;], show[&quot;starts_at&quot;])
+            show[&quot;bookable&quot;] = bool(show[&quot;id&quot;] not in blocked and show[&quot;prices&quot;] and
+                                    show[&quot;available&quot;] and key[1].timestamp() &gt; now)
+            shows.append(show)
+        return {&quot;server_time&quot;: iso(now), &quot;showtimes&quot;: shows}
+
+
+@bp.get(&quot;/showtimes/&lt;int:show_id&gt;/seats&quot;)
+def seats(show_id):
+    with transaction() as (db, now):
+        if show_id &gt;= 2**63 or not db.execute(&quot;SELECT 1 &quot; + _ACTIVE + &quot; AND s.id=?&quot;, (show_id,)).fetchone():
+            fail(404, &quot;not_found&quot;, &quot;查無場次&quot;)
+        require_unique_show(db, now, show_id)
+        snapshot = db.execute(&quot;SELECT layout,captured_at FROM seat_snapshots WHERE showtime_id=?&quot;,
+                              (show_id,)).fetchone()
+        if not snapshot:
+            fail(409, &quot;no_snapshot&quot;, &quot;此場尚無座位圖&quot;)
+        expire(db, now)
+        user = current_user(db)
+        rows = db.execute(
+            &quot;&quot;&quot;SELECT s.id,s.label,ss.status,o.user_id FROM showtime_seats ss
+               JOIN seats s ON s.id=ss.seat_id LEFT JOIN orders o ON o.id=ss.order_id
+               WHERE ss.showtime_id=? ORDER BY s.id&quot;&quot;&quot;, (show_id,))
+        return dict(server_time=iso(now), showtime_id=show_id, captured_at=snapshot[&quot;captured_at&quot;],
+                    layout=json.loads(snapshot[&quot;layout&quot;]),
+                    seats=[dict(id=r[&quot;id&quot;], label=r[&quot;label&quot;], status=r[&quot;status&quot;],
+                                mine=bool(user and user[&quot;id&quot;] == r[&quot;user_id&quot;])) for r in rows])
+</code></pre><footer><a href="#top">回本頁開頭</a><a href="../../index.html">回上台入口</a></footer></article></main></body></html>

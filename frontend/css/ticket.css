@@ -1,0 +1,18 @@
+/* 電子票卡片（會員頁與歷史訂單共用）。四邊一致邊框，無單側飾條。 */
+.tk { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 12px; border-radius: var(--radius); background: var(--paper); color: var(--paper-fg); border: 1px solid var(--gold); }
+.tk-qr { width: 112px; height: 112px; border-radius: 8px; background: #fff; }
+.tk-qr.is-used { opacity: .25; filter: grayscale(1); }
+.tk-qr-none { display: grid; place-items: center; color: var(--paper-dim); font-weight: 800; border: 1px dashed var(--paper-dim); }
+.tk-body { min-width: 0; }
+.tk-title { margin: 0 0 2px; font-size: 16px; }
+.tk-body p { margin: 0; font-size: 13px; line-height: 1.55; overflow-wrap: break-word; }
+.tk-seat { font-size: 15px !important; }
+.tk-seat b { font-size: 22px; }
+.tk-token .mono { user-select: all; }
+.tk-tags { margin-top: 4px !important; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tk .badge { background: transparent; }
+.tk .badge-ok { color: var(--paper-ok); border-color: var(--paper-ok); }
+.tk .badge-mute { color: var(--paper-mute); border-color: var(--paper-mute); }
+.tk.is-redeemed { background: var(--paper-used); }
+@media (max-width: 380px) { .tk { grid-template-columns: 88px minmax(0, 1fr); gap: 8px; } .tk-qr { width: 88px; height: 88px; } }
+.tk-body .nb { font-weight: 700; }

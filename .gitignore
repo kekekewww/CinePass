@@ -1,0 +1,47 @@
+# Local configuration and secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+secrets/
+*.har
+cookies*
+sessions/
+# Databases, journals and local runtime
+*.sqlite*
+*.db
+*.db-*
+instance/
+state/
+backups/
+local-trial*/
+deploy/rehearsal*/
+*.log
+*.pid
+*.bak
+# Tool output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage*
+htmlcov/
+backend/cp41-*/
+backend/logout-*/
+.venv*/
+wheels/
+node_modules/
+.DS_Store
+._*
+.idea/
+.vscode/
+tmp/
+evidence/
+*.tar
+*.tar.gz
+*.zip
+!presentation/網站/CinePass-Trial1445-macOS-arm64.zip

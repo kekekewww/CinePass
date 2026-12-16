@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:${CINEPASS_PORT:-8080}:8080"
+    volumes:
+      - cinepass-data:/state
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      start_period: 5s
+      retries: 5
+volumes:
+  cinepass-data:

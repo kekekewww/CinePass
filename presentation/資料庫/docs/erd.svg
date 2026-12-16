@@ -1,0 +1,250 @@
+<svg width="1065pt" height="489pt"
+ viewBox="0.00 0.00 1065.00 489.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 471)">
+<title>G</title>
+<polygon fill="white" stroke="none" points="-18,18 -18,-471 1047.49,-471 1047.49,18 -18,18"/>
+<!-- users -->
+<g id="node1" class="node">
+<title>users</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M406.5,-153C406.5,-153 370.71,-153 370.71,-153 364.71,-153 358.71,-147 358.71,-141 358.71,-141 358.71,-129 358.71,-129 358.71,-123 364.71,-117 370.71,-117 370.71,-117 406.5,-117 406.5,-117 412.5,-117 418.5,-123 418.5,-129 418.5,-129 418.5,-141 418.5,-141 418.5,-147 412.5,-153 406.5,-153"/>
+<text xml:space="preserve" text-anchor="middle" x="388.6" y="-128.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">users</text>
+</g>
+<!-- sessions -->
+<g id="node2" class="node">
+<title>sessions</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M621.29,-209C621.29,-209 564.5,-209 564.5,-209 558.5,-209 552.5,-203 552.5,-197 552.5,-197 552.5,-185 552.5,-185 552.5,-179 558.5,-173 564.5,-173 564.5,-173 621.29,-173 621.29,-173 627.29,-173 633.29,-179 633.29,-185 633.29,-185 633.29,-197 633.29,-197 633.29,-203 627.29,-209 621.29,-209"/>
+<text xml:space="preserve" text-anchor="middle" x="592.89" y="-184.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">sessions</text>
+</g>
+<!-- users&#45;&gt;sessions -->
+<g id="edge1" class="edge">
+<title>users&#45;&gt;sessions</title>
+<path fill="none" stroke="#56788c" d="M418.58,-143.02C451.32,-152.09 505.11,-166.98 544.09,-177.77"/>
+<polygon fill="#56788c" stroke="#56788c" points="543.31,-180.09 550.71,-179.6 544.62,-175.37 543.31,-180.09"/>
+<text xml:space="preserve" text-anchor="middle" x="482.12" y="-167.9" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- orders -->
+<g id="node3" class="node">
+<title>orders</title>
+<path fill="#0c425e" stroke="#0c425e" d="M613.79,-270C613.79,-270 572,-270 572,-270 566,-270 560,-264 560,-258 560,-258 560,-246 560,-246 560,-240 566,-234 572,-234 572,-234 613.79,-234 613.79,-234 619.79,-234 625.79,-240 625.79,-246 625.79,-246 625.79,-258 625.79,-258 625.79,-264 619.79,-270 613.79,-270"/>
+<text xml:space="preserve" text-anchor="middle" x="592.89" y="-245.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="white">orders</text>
+</g>
+<!-- users&#45;&gt;orders -->
+<g id="edge2" class="edge">
+<title>users&#45;&gt;orders</title>
+<path fill="none" stroke="#56788c" d="M414.74,-153.31C428.09,-162.8 444.88,-174.38 460.37,-184 489.94,-202.38 497.92,-206.07 528.87,-222 536.3,-225.83 544.31,-229.77 552.04,-233.49"/>
+<polygon fill="#56788c" stroke="#56788c" points="550.9,-235.66 558.27,-236.47 553.01,-231.24 550.9,-235.66"/>
+<text xml:space="preserve" text-anchor="middle" x="482.12" y="-210.49" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- tickets -->
+<g id="node4" class="node">
+<title>tickets</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M1017.49,-174C1017.49,-174 975.7,-174 975.7,-174 969.7,-174 963.7,-168 963.7,-162 963.7,-162 963.7,-150 963.7,-150 963.7,-144 969.7,-138 975.7,-138 975.7,-138 1017.49,-138 1017.49,-138 1023.49,-138 1029.49,-144 1029.49,-150 1029.49,-150 1029.49,-162 1029.49,-162 1029.49,-168 1023.49,-174 1017.49,-174"/>
+<text xml:space="preserve" text-anchor="middle" x="996.6" y="-149.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">tickets</text>
+</g>
+<!-- users&#45;&gt;tickets -->
+<g id="edge3" class="edge">
+<title>users&#45;&gt;tickets</title>
+<path fill="none" stroke="#56788c" d="M418.83,-136.01C517.89,-139.45 841.11,-150.65 955.24,-154.6"/>
+<polygon fill="#56788c" stroke="#56788c" points="954.81,-157.04 961.89,-154.83 954.98,-152.14 954.81,-157.04"/>
+<text xml:space="preserve" text-anchor="middle" x="703.66" y="-148.02" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">0..1 : 0..*</text>
+</g>
+<!-- import_logs -->
+<g id="node5" class="node">
+<title>import_logs</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M631.04,-36C631.04,-36 554.75,-36 554.75,-36 548.75,-36 542.75,-30 542.75,-24 542.75,-24 542.75,-12 542.75,-12 542.75,-6 548.75,0 554.75,0 554.75,0 631.04,0 631.04,0 637.04,0 643.04,-6 643.04,-12 643.04,-12 643.04,-24 643.04,-24 643.04,-30 637.04,-36 631.04,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="592.89" y="-11.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">import_logs</text>
+</g>
+<!-- users&#45;&gt;import_logs -->
+<g id="edge4" class="edge">
+<title>users&#45;&gt;import_logs</title>
+<path fill="none" stroke="#56788c" d="M408.23,-116.54C421.85,-103.73 441.22,-86.9 460.37,-75 483.44,-60.66 510.75,-48.19 534.49,-38.59"/>
+<polygon fill="#56788c" stroke="#56788c" points="535.38,-40.87 540.98,-36.01 533.57,-36.32 535.38,-40.87"/>
+<text xml:space="preserve" text-anchor="middle" x="482.12" y="-76.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">0..1 : 0..*</text>
+</g>
+<!-- audit_logs -->
+<g id="node6" class="node">
+<title>audit_logs</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M626.16,-97C626.16,-97 559.62,-97 559.62,-97 553.62,-97 547.62,-91 547.62,-85 547.62,-85 547.62,-73 547.62,-73 547.62,-67 553.62,-61 559.62,-61 559.62,-61 626.16,-61 626.16,-61 632.16,-61 638.16,-67 638.16,-73 638.16,-73 638.16,-85 638.16,-85 638.16,-91 632.16,-97 626.16,-97"/>
+<text xml:space="preserve" text-anchor="middle" x="592.89" y="-72.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">audit_logs</text>
+</g>
+<!-- users&#45;&gt;audit_logs -->
+<g id="edge5" class="edge">
+<title>users&#45;&gt;audit_logs</title>
+<path fill="none" stroke="#56788c" d="M418.99,-120.35C431.5,-114.59 446.4,-108.33 460.37,-104 485.69,-96.16 514.56,-90.34 538.78,-86.3"/>
+<polygon fill="#56788c" stroke="#56788c" points="539.13,-88.73 545.65,-85.19 538.35,-83.89 539.13,-88.73"/>
+<text xml:space="preserve" text-anchor="middle" x="482.12" y="-105.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">0..1 : 0..*</text>
+</g>
+<!-- showtime_seats -->
+<g id="node14" class="node">
+<title>showtime_seats</title>
+<path fill="#0c425e" stroke="#0c425e" d="M868.7,-302C868.7,-302 762.41,-302 762.41,-302 756.41,-302 750.41,-296 750.41,-290 750.41,-290 750.41,-278 750.41,-278 750.41,-272 756.41,-266 762.41,-266 762.41,-266 868.7,-266 868.7,-266 874.7,-266 880.7,-272 880.7,-278 880.7,-278 880.7,-290 880.7,-290 880.7,-296 874.7,-302 868.7,-302"/>
+<text xml:space="preserve" text-anchor="middle" x="815.56" y="-277.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="white">showtime_seats</text>
+</g>
+<!-- orders&#45;&gt;showtime_seats -->
+<g id="edge16" class="edge">
+<title>orders&#45;&gt;showtime_seats</title>
+<path fill="none" stroke="#56788c" d="M626.24,-252.56C652.98,-253.41 691.86,-255.57 725.41,-261 730.82,-261.87 736.37,-262.93 741.94,-264.09"/>
+<polygon fill="#56788c" stroke="#56788c" points="741.25,-266.45 748.62,-265.56 742.3,-261.67 741.25,-266.45"/>
+<text xml:space="preserve" text-anchor="middle" x="703.66" y="-262.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">0..1 : 0..*</text>
+</g>
+<!-- order_items -->
+<g id="node15" class="node">
+<title>order_items</title>
+<path fill="#0c425e" stroke="#0c425e" d="M854.83,-407C854.83,-407 776.29,-407 776.29,-407 770.29,-407 764.29,-401 764.29,-395 764.29,-395 764.29,-383 764.29,-383 764.29,-377 770.29,-371 776.29,-371 776.29,-371 854.83,-371 854.83,-371 860.83,-371 866.83,-377 866.83,-383 866.83,-383 866.83,-395 866.83,-395 866.83,-401 860.83,-407 854.83,-407"/>
+<text xml:space="preserve" text-anchor="middle" x="815.56" y="-382.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="white">order_items</text>
+</g>
+<!-- orders&#45;&gt;order_items -->
+<g id="edge17" class="edge">
+<title>orders&#45;&gt;order_items</title>
+<path fill="none" stroke="#56788c" d="M626.15,-262.72C636.98,-267.57 648.45,-274.22 656.91,-283 675.82,-302.63 662.07,-320.31 681.91,-339 693.25,-349.69 725.85,-362.04 755.89,-371.8"/>
+<polygon fill="#56788c" stroke="#56788c" points="755.01,-374.09 762.42,-373.89 756.5,-369.42 755.01,-374.09"/>
+<text xml:space="preserve" text-anchor="middle" x="703.66" y="-362.22" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- payments -->
+<g id="node16" class="node">
+<title>payments</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M847.7,-218C847.7,-218 783.41,-218 783.41,-218 777.41,-218 771.41,-212 771.41,-206 771.41,-206 771.41,-194 771.41,-194 771.41,-188 777.41,-182 783.41,-182 783.41,-182 847.7,-182 847.7,-182 853.7,-182 859.7,-188 859.7,-194 859.7,-194 859.7,-206 859.7,-206 859.7,-212 853.7,-218 847.7,-218"/>
+<text xml:space="preserve" text-anchor="middle" x="815.56" y="-193.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">payments</text>
+</g>
+<!-- orders&#45;&gt;payments -->
+<g id="edge18" class="edge">
+<title>orders&#45;&gt;payments</title>
+<path fill="none" stroke="#56788c" d="M625.98,-244.44C661.84,-235.99 720.42,-222.18 762.78,-212.2"/>
+<polygon fill="#56788c" stroke="#56788c" points="763.3,-214.6 769.55,-210.61 762.18,-209.83 763.3,-214.6"/>
+<text xml:space="preserve" text-anchor="middle" x="703.66" y="-232.21" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..1</text>
+</g>
+<!-- cinemas -->
+<g id="node7" class="node">
+<title>cinemas</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M66.54,-374C66.54,-374 12,-374 12,-374 6,-374 0,-368 0,-362 0,-362 0,-350 0,-350 0,-344 6,-338 12,-338 12,-338 66.54,-338 66.54,-338 72.54,-338 78.54,-344 78.54,-350 78.54,-350 78.54,-362 78.54,-362 78.54,-368 72.54,-374 66.54,-374"/>
+<text xml:space="preserve" text-anchor="middle" x="39.27" y="-349.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">cinemas</text>
+</g>
+<!-- auditoriums -->
+<g id="node8" class="node">
+<title>auditoriums</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M248.33,-405C248.33,-405 172.04,-405 172.04,-405 166.04,-405 160.04,-399 160.04,-393 160.04,-393 160.04,-381 160.04,-381 160.04,-375 166.04,-369 172.04,-369 172.04,-369 248.33,-369 248.33,-369 254.33,-369 260.33,-375 260.33,-381 260.33,-381 260.33,-393 260.33,-393 260.33,-399 254.33,-405 248.33,-405"/>
+<text xml:space="preserve" text-anchor="middle" x="210.19" y="-380.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">auditoriums</text>
+</g>
+<!-- cinemas&#45;&gt;auditoriums -->
+<g id="edge6" class="edge">
+<title>cinemas&#45;&gt;auditoriums</title>
+<path fill="none" stroke="#56788c" d="M79.02,-363.11C100.46,-367.05 127.51,-372.01 151.39,-376.39"/>
+<polygon fill="#56788c" stroke="#56788c" points="150.88,-378.79 158.21,-377.64 151.76,-373.97 150.88,-378.79"/>
+<text xml:space="preserve" text-anchor="middle" x="119.29" y="-374.91" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- showtimes -->
+<g id="node9" class="node">
+<title>showtimes</title>
+<path fill="#0c425e" stroke="#0c425e" d="M423.37,-348C423.37,-348 353.83,-348 353.83,-348 347.83,-348 341.83,-342 341.83,-336 341.83,-336 341.83,-324 341.83,-324 341.83,-318 347.83,-312 353.83,-312 353.83,-312 423.37,-312 423.37,-312 429.37,-312 435.37,-318 435.37,-324 435.37,-324 435.37,-336 435.37,-336 435.37,-342 429.37,-348 423.37,-348"/>
+<text xml:space="preserve" text-anchor="middle" x="388.6" y="-323.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="white">showtimes</text>
+</g>
+<!-- cinemas&#45;&gt;showtimes -->
+<g id="edge7" class="edge">
+<title>cinemas&#45;&gt;showtimes</title>
+<path fill="none" stroke="#56788c" d="M78.81,-352.21C102.28,-349.96 132.87,-347.14 160.04,-345 219.12,-340.34 286.91,-336 333.02,-333.2"/>
+<polygon fill="#56788c" stroke="#56788c" points="333.03,-335.66 339.87,-332.79 332.73,-330.76 333.03,-335.66"/>
+<text xml:space="preserve" text-anchor="middle" x="210.19" y="-346.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- auditoriums&#45;&gt;showtimes -->
+<g id="edge9" class="edge">
+<title>auditoriums&#45;&gt;showtimes</title>
+<path fill="none" stroke="#56788c" d="M260.8,-370.97C283.4,-363.67 310.23,-355 333.37,-347.52"/>
+<polygon fill="#56788c" stroke="#56788c" points="334.04,-349.88 339.95,-345.4 332.53,-345.22 334.04,-349.88"/>
+<text xml:space="preserve" text-anchor="middle" x="301.08" y="-363.46" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- seats -->
+<g id="node10" class="node">
+<title>seats</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M610.41,-453C610.41,-453 575.37,-453 575.37,-453 569.37,-453 563.37,-447 563.37,-441 563.37,-441 563.37,-429 563.37,-429 563.37,-423 569.37,-417 575.37,-417 575.37,-417 610.41,-417 610.41,-417 616.41,-417 622.41,-423 622.41,-429 622.41,-429 622.41,-441 622.41,-441 622.41,-447 616.41,-453 610.41,-453"/>
+<text xml:space="preserve" text-anchor="middle" x="592.89" y="-428.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">seats</text>
+</g>
+<!-- auditoriums&#45;&gt;seats -->
+<g id="edge8" class="edge">
+<title>auditoriums&#45;&gt;seats</title>
+<path fill="none" stroke="#56788c" d="M260.57,-393.23C337.93,-402.98 485.99,-421.65 554.9,-430.34"/>
+<polygon fill="#56788c" stroke="#56788c" points="554.55,-432.76 561.8,-431.21 555.16,-427.9 554.55,-432.76"/>
+<text xml:space="preserve" text-anchor="middle" x="388.6" y="-416.53" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- showtimes&#45;&gt;orders -->
+<g id="edge13" class="edge">
+<title>showtimes&#45;&gt;orders</title>
+<path fill="none" stroke="#56788c" d="M435.63,-311.69C443.86,-308.44 452.36,-305.11 460.37,-302 491.02,-290.11 525.79,-276.9 551.88,-267.05"/>
+<polygon fill="#56788c" stroke="#56788c" points="552.58,-269.4 558.27,-264.64 550.85,-264.82 552.58,-269.4"/>
+<text xml:space="preserve" text-anchor="middle" x="482.12" y="-303.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- ticket_prices -->
+<g id="node12" class="node">
+<title>ticket_prices</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M634.04,-392C634.04,-392 551.75,-392 551.75,-392 545.75,-392 539.75,-386 539.75,-380 539.75,-380 539.75,-368 539.75,-368 539.75,-362 545.75,-356 551.75,-356 551.75,-356 634.04,-356 634.04,-356 640.04,-356 646.04,-362 646.04,-368 646.04,-368 646.04,-380 646.04,-380 646.04,-386 640.04,-392 634.04,-392"/>
+<text xml:space="preserve" text-anchor="middle" x="592.89" y="-367.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">ticket_prices</text>
+</g>
+<!-- showtimes&#45;&gt;ticket_prices -->
+<g id="edge11" class="edge">
+<title>showtimes&#45;&gt;ticket_prices</title>
+<path fill="none" stroke="#56788c" d="M435.76,-340.04C464.12,-346.21 500.78,-354.18 531.45,-360.85"/>
+<polygon fill="#56788c" stroke="#56788c" points="530.67,-363.19 538.03,-362.29 531.71,-358.4 530.67,-363.19"/>
+<text xml:space="preserve" text-anchor="middle" x="482.12" y="-356.18" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- seat_snapshots -->
+<g id="node13" class="node">
+<title>seat_snapshots</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M644.91,-331C644.91,-331 540.87,-331 540.87,-331 534.87,-331 528.87,-325 528.87,-319 528.87,-319 528.87,-307 528.87,-307 528.87,-301 534.87,-295 540.87,-295 540.87,-295 644.91,-295 644.91,-295 650.91,-295 656.91,-301 656.91,-307 656.91,-307 656.91,-319 656.91,-319 656.91,-325 650.91,-331 644.91,-331"/>
+<text xml:space="preserve" text-anchor="middle" x="592.89" y="-306.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">seat_snapshots</text>
+</g>
+<!-- showtimes&#45;&gt;seat_snapshots -->
+<g id="edge12" class="edge">
+<title>showtimes&#45;&gt;seat_snapshots</title>
+<path fill="none" stroke="#56788c" d="M435.76,-326.12C460.8,-324.02 492.31,-321.37 520.46,-319"/>
+<polygon fill="#56788c" stroke="#56788c" points="520.41,-321.47 527.18,-318.44 519.99,-316.58 520.41,-321.47"/>
+<text xml:space="preserve" text-anchor="middle" x="482.12" y="-325.57" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..1</text>
+</g>
+<!-- seats&#45;&gt;showtime_seats -->
+<g id="edge15" class="edge">
+<title>seats&#45;&gt;showtime_seats</title>
+<path fill="none" stroke="#56788c" d="M622.85,-426.95C634.86,-422.29 648.03,-415.27 656.91,-405 681.55,-376.5 655.18,-350.55 681.91,-324 697.95,-308.07 720.09,-298.44 741.69,-292.64"/>
+<polygon fill="#56788c" stroke="#56788c" points="742.26,-295.02 748.46,-290.96 741.08,-290.27 742.26,-295.02"/>
+<text xml:space="preserve" text-anchor="middle" x="703.66" y="-325.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- seats&#45;&gt;order_items -->
+<g id="edge20" class="edge">
+<title>seats&#45;&gt;order_items</title>
+<path fill="none" stroke="#56788c" d="M622.74,-428.99C656.43,-421.96 713.03,-410.16 756.04,-401.2"/>
+<polygon fill="#56788c" stroke="#56788c" points="756.34,-403.64 762.69,-399.81 755.34,-398.84 756.34,-403.64"/>
+<text xml:space="preserve" text-anchor="middle" x="703.66" y="-417.67" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- movies -->
+<g id="node11" class="node">
+<title>movies</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M233.33,-282C233.33,-282 187.04,-282 187.04,-282 181.04,-282 175.04,-276 175.04,-270 175.04,-270 175.04,-258 175.04,-258 175.04,-252 181.04,-246 187.04,-246 187.04,-246 233.33,-246 233.33,-246 239.33,-246 245.33,-252 245.33,-258 245.33,-258 245.33,-270 245.33,-270 245.33,-276 239.33,-282 233.33,-282"/>
+<text xml:space="preserve" text-anchor="middle" x="210.19" y="-257.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">movies</text>
+</g>
+<!-- movies&#45;&gt;showtimes -->
+<g id="edge10" class="edge">
+<title>movies&#45;&gt;showtimes</title>
+<path fill="none" stroke="#56788c" d="M245.61,-275.55C266.34,-282.63 293.21,-292.03 316.83,-301 323.08,-303.37 329.6,-305.93 336.05,-308.51"/>
+<polygon fill="#56788c" stroke="#56788c" points="334.76,-310.63 342.17,-310.98 336.59,-306.09 334.76,-310.63"/>
+<text xml:space="preserve" text-anchor="middle" x="301.08" y="-302.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- ticket_prices&#45;&gt;order_items -->
+<g id="edge21" class="edge">
+<title>ticket_prices&#45;&gt;order_items</title>
+<path fill="none" stroke="#56788c" d="M646.47,-378.35C658.14,-379.27 670.44,-380.2 681.91,-381 705.99,-382.68 732.55,-384.33 755.54,-385.68"/>
+<polygon fill="#56788c" stroke="#56788c" points="755.19,-388.12 762.32,-386.08 755.48,-383.23 755.19,-388.12"/>
+<text xml:space="preserve" text-anchor="middle" x="703.66" y="-385.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- seat_snapshots&#45;&gt;showtime_seats -->
+<g id="edge14" class="edge">
+<title>seat_snapshots&#45;&gt;showtime_seats</title>
+<path fill="none" stroke="#56788c" d="M638.84,-294.51C652.44,-289.79 667.58,-285.38 681.91,-283 701.19,-279.8 722.27,-278.84 741.83,-278.97"/>
+<polygon fill="#56788c" stroke="#56788c" points="741.56,-281.42 748.6,-279.07 741.64,-276.52 741.56,-281.42"/>
+<text xml:space="preserve" text-anchor="middle" x="703.66" y="-284.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..*</text>
+</g>
+<!-- order_items&#45;&gt;tickets -->
+<g id="edge19" class="edge">
+<title>order_items&#45;&gt;tickets</title>
+<path fill="none" stroke="#56788c" d="M833.37,-370.53C846.59,-355.79 865.29,-334.46 880.7,-315 917.27,-268.84 956.86,-212.49 978.7,-180.78"/>
+<polygon fill="#56788c" stroke="#56788c" points="980.54,-182.43 982.49,-175.27 976.5,-179.65 980.54,-182.43"/>
+<text xml:space="preserve" text-anchor="middle" x="922.2" y="-282.5" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#006a6b">1 : 0..1</text>
+</g>
+</g>
+</svg>

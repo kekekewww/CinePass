@@ -1,0 +1,1142 @@
+{
+  "schema_version": "4.1",
+  "source": "simulated",
+  "cinemas": [
+    {
+      "id": "sim-15",
+      "name": "台南大遠百威秀影城"
+    },
+    {
+      "id": "sim-22",
+      "name": "台南 FOCUS 威秀影城"
+    }
+  ],
+  "auditoriums": [
+    {
+      "id": "sim-15-1",
+      "cinema_id": "sim-15",
+      "name": "模擬一廳",
+      "layout": [
+        [
+          "A1",
+          "A2",
+          "A3",
+          null,
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          null,
+          "A8",
+          "A9",
+          "A10"
+        ],
+        [
+          "B1",
+          "B2",
+          "B3",
+          null,
+          "B4",
+          "B5",
+          "B6",
+          "B7",
+          null,
+          "B8",
+          "B9",
+          "B10"
+        ],
+        [
+          "C1",
+          "C2",
+          "C3",
+          null,
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          null,
+          "C8",
+          "C9",
+          "C10"
+        ],
+        [
+          "D1",
+          "D2",
+          "D3",
+          null,
+          "D4",
+          "D5",
+          "D6",
+          "D7",
+          null,
+          "D8",
+          "D9",
+          "D10"
+        ],
+        [
+          "E1",
+          "E2",
+          "E3",
+          null,
+          "E4",
+          "E5",
+          "E6",
+          "E7",
+          null,
+          "E8",
+          "E9",
+          "E10"
+        ],
+        [
+          "F1",
+          "F2",
+          "F3",
+          null,
+          "F4",
+          "F5",
+          "F6",
+          "F7",
+          null,
+          "F8",
+          "F9",
+          "F10"
+        ],
+        [
+          "G1",
+          "G2",
+          "G3",
+          null,
+          "G4",
+          "G5",
+          "G6",
+          "G7",
+          null,
+          "G8",
+          "G9",
+          "G10"
+        ],
+        [
+          "H1",
+          "H2",
+          "H3",
+          null,
+          "H4",
+          "H5",
+          "H6",
+          "H7",
+          null,
+          "H8",
+          "H9",
+          "H10"
+        ]
+      ]
+    },
+    {
+      "id": "sim-22-1",
+      "cinema_id": "sim-22",
+      "name": "模擬一廳",
+      "layout": [
+        [
+          "A1",
+          "A2",
+          "A3",
+          null,
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          null,
+          "A8",
+          "A9",
+          "A10"
+        ],
+        [
+          "B1",
+          "B2",
+          "B3",
+          null,
+          "B4",
+          "B5",
+          "B6",
+          "B7",
+          null,
+          "B8",
+          "B9",
+          "B10"
+        ],
+        [
+          "C1",
+          "C2",
+          "C3",
+          null,
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          null,
+          "C8",
+          "C9",
+          "C10"
+        ],
+        [
+          "D1",
+          "D2",
+          "D3",
+          null,
+          "D4",
+          "D5",
+          "D6",
+          "D7",
+          null,
+          "D8",
+          "D9",
+          "D10"
+        ],
+        [
+          "E1",
+          "E2",
+          "E3",
+          null,
+          "E4",
+          "E5",
+          "E6",
+          "E7",
+          null,
+          "E8",
+          "E9",
+          "E10"
+        ],
+        [
+          "F1",
+          "F2",
+          "F3",
+          null,
+          "F4",
+          "F5",
+          "F6",
+          "F7",
+          null,
+          "F8",
+          "F9",
+          "F10"
+        ],
+        [
+          "G1",
+          "G2",
+          "G3",
+          null,
+          "G4",
+          "G5",
+          "G6",
+          "G7",
+          null,
+          "G8",
+          "G9",
+          "G10"
+        ],
+        [
+          "H1",
+          "H2",
+          "H3",
+          null,
+          "H4",
+          "H5",
+          "H6",
+          "H7",
+          null,
+          "H8",
+          "H9",
+          "H10"
+        ]
+      ]
+    }
+  ],
+  "movies": [
+    {
+      "id": "sim-light",
+      "title": "逆光航線",
+      "duration_minutes": 112,
+      "rating": "普遍級",
+      "synopsis": "一位飛行員循著失聯的燈塔訊號，重返被潮水隔開的故鄉。",
+      "poster": "assets/sim-light.svg"
+    },
+    {
+      "id": "sim-tide",
+      "title": "潮汐書店",
+      "duration_minutes": 98,
+      "rating": "普遍級",
+      "synopsis": "海邊書店每逢退潮便收到一封沒有地址的信。新店主決定在夏天結束前找到寄件人。",
+      "poster": "assets/sim-tide.svg"
+    }
+  ],
+  "showtimes": [
+    {
+      "id": "sim-15-1-20261216-1400",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-16T14:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261216-1645",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-16T16:45:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 340,
+        "student": 310,
+        "senior": 190
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261216-1930",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-16T19:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261217-1400",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-17T14:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261217-1645",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-17T16:45:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 340,
+        "student": 310,
+        "senior": 190
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261217-1930",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-17T19:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261218-1400",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-18T14:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261218-1645",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-18T16:45:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 340,
+        "student": 310,
+        "senior": 190
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261218-1930",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-18T19:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261219-1400",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-19T14:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261219-1645",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-19T16:45:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 340,
+        "student": 310,
+        "senior": 190
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261219-1930",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-19T19:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261220-1400",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-20T14:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261220-1645",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-20T16:45:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 340,
+        "student": 310,
+        "senior": 190
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261220-1930",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-20T19:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261221-1400",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-21T14:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261221-1645",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-21T16:45:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 340,
+        "student": 310,
+        "senior": 190
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261221-1930",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-21T19:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261222-1400",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-22T14:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261222-1645",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-22T16:45:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 340,
+        "student": 310,
+        "senior": 190
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-15-1-20261222-1930",
+      "source": "simulated",
+      "cinema_id": "sim-15",
+      "auditorium_id": "sim-15-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-22T19:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 300,
+        "student": 270,
+        "senior": 150
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261216-1430",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-16T14:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261216-1700",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-16T17:00:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 320,
+        "student": 290,
+        "senior": 180
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261216-2000",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-16T20:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261217-1430",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-17T14:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261217-1700",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-17T17:00:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 320,
+        "student": 290,
+        "senior": 180
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261217-2000",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-17T20:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261218-1430",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-18T14:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261218-1700",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-18T17:00:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 320,
+        "student": 290,
+        "senior": 180
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261218-2000",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-18T20:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261219-1430",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-19T14:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261219-1700",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-19T17:00:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 320,
+        "student": 290,
+        "senior": 180
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261219-2000",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-19T20:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261220-1430",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-20T14:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261220-1700",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-20T17:00:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 320,
+        "student": 290,
+        "senior": 180
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261220-2000",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-20T20:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261221-1430",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-21T14:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261221-1700",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-21T17:00:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 320,
+        "student": 290,
+        "senior": 180
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261221-2000",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-21T20:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261222-1430",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-22T14:30:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261222-1700",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-tide",
+      "starts_at": "2026-12-22T17:00:00+08:00",
+      "version": "3D 國語",
+      "prices": {
+        "adult": 320,
+        "student": 290,
+        "senior": 180
+      },
+      "surcharge": 40,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "A3",
+        "F5"
+      ]
+    },
+    {
+      "id": "sim-22-1-20261222-2000",
+      "source": "simulated",
+      "cinema_id": "sim-22",
+      "auditorium_id": "sim-22-1",
+      "movie_id": "sim-light",
+      "starts_at": "2026-12-22T20:00:00+08:00",
+      "version": "2D 國語",
+      "prices": {
+        "adult": 280,
+        "student": 250,
+        "senior": 140
+      },
+      "surcharge": 0,
+      "captured_at": "2026-12-16T11:22:00+08:00",
+      "unavailable": [
+        "B2",
+        "C3",
+        "D8"
+      ]
+    }
+  ]
+}

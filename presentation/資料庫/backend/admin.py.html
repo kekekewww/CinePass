@@ -1,0 +1,242 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><link rel="stylesheet" href="../../style.css"><title>backend/admin.py ｜ CinePass</title></head><body><main><nav><a class="logo" href="../../index.html">CinePass <small>V4.1　回上台入口</small></a><div class="links"><a href="../../index.html#db">資料庫</a><a href="../../index.html#web">網站試用</a></div></nav><article class="sheet" id="top"><h1>backend/admin.py</h1><div class="box src"><span class="stamp">Trial1445</span>以下示例以試包內層的完整 CinePass 目錄為準。此頁僅供查閱。　<a href="../原文/CinePass/backend/admin.py" download>取用原檔 ↓</a></div><pre><code>&quot;&quot;&quot;Admin views. Only names from static projections reach SQL identifiers.&quot;&quot;&quot;
+import json
+import sqlite3
+from datetime import datetime
+
+from flask import Blueprint, request
+
+from .catalog import create_snapshot, require_distinct_auditorium, validate_layout
+from .core import (TAIPEI, audit, body, effective_duration, fail, iso, pending_conflicts, reject_trigger,
+                   require_free_hall, require_user, transaction)
+from .orders import expire
+from .posters import poster_file
+
+bp = Blueprint(&quot;admin&quot;, __name__, url_prefix=&quot;/api/admin&quot;)
+
+
+_SAFE = {
+    &quot;users&quot;: &quot;id,username,role,active,created_at&quot;,
+    &quot;cinemas&quot;: &quot;id,name,source,external_id,active&quot;,
+    &quot;auditoriums&quot;: &quot;id,cinema_id,name,layout,source,external_id,active&quot;,
+    &quot;movies&quot;: &quot;id,title,duration_minutes,rating,synopsis,poster,source,external_id,active&quot;,
+    &quot;showtimes&quot;: (&quot;id,cinema_id,auditorium_id,movie_id,starts_at,version,surcharge,&quot;
+                  &quot;seat_status,price_status,source,external_id,active&quot;),
+    &quot;ticket_prices&quot;: &quot;id,showtime_id,name,amount,active&quot;,
+    &quot;seats&quot;: &quot;id,auditorium_id,label&quot;,
+    &quot;seat_snapshots&quot;: &quot;id,showtime_id,captured_at,layout,unavailable&quot;,
+    &quot;showtime_seats&quot;: &quot;showtime_id,seat_id,status,order_id&quot;,
+    &quot;orders&quot;: &quot;id,user_id,showtime_id,status,total,created_at,expires_at,updated_at&quot;,
+    &quot;order_items&quot;: &quot;id,order_id,seat_id,price_id,unit_price,price_name&quot;,
+    &quot;payments&quot;: &quot;id,order_id,amount,status,created_at&quot;,
+    &quot;tickets&quot;: &quot;id,item_id,issued_at,redeemed_at,redeemed_by&quot;,
+    &quot;import_logs&quot;: &quot;id,user_id,created_at,status&quot;,
+    &quot;audit_logs&quot;: &quot;id,user_id,created_at,action,detail&quot;,
+}
+
+
+def _layout(value):
+    validate_layout(value)
+    return json.dumps(value, ensure_ascii=False)
+
+
+def _number(name, default, minimum, maximum):
+    value = request.args.get(name, str(default))
+    if (not value.isascii() or not value.isdecimal() or len(value) &gt; 10
+            or not minimum &lt;= int(value) &lt;= maximum):
+        fail(400, &quot;invalid_field&quot;, f&quot;{name} 必須是 {minimum} 到 {maximum} 的整數&quot;)
+    return int(value)
+
+
+# References anchoring the first seat snapshot are immutable after creation.
+_REQUIRED = {
+    &quot;cinemas&quot;: (&quot;name&quot;,),
+    &quot;movies&quot;: (&quot;title&quot;,),
+    &quot;auditoriums&quot;: (&quot;cinema_id&quot;, &quot;name&quot;, &quot;layout&quot;),
+    &quot;showtimes&quot;: (&quot;cinema_id&quot;, &quot;auditorium_id&quot;, &quot;movie_id&quot;, &quot;starts_at&quot;, &quot;version&quot;),
+    &quot;ticket_prices&quot;: (&quot;showtime_id&quot;, &quot;name&quot;, &quot;amount&quot;),
+}
+_PATCH = {
+    &quot;cinemas&quot;: {&quot;name&quot;, &quot;active&quot;},
+    &quot;movies&quot;: {&quot;title&quot;, &quot;duration_minutes&quot;, &quot;rating&quot;, &quot;synopsis&quot;, &quot;poster&quot;, &quot;active&quot;},
+    &quot;auditoriums&quot;: {&quot;name&quot;, &quot;active&quot;},
+    &quot;showtimes&quot;: {&quot;movie_id&quot;, &quot;starts_at&quot;, &quot;version&quot;, &quot;surcharge&quot;, &quot;active&quot;},
+    &quot;ticket_prices&quot;: {&quot;name&quot;, &quot;amount&quot;, &quot;active&quot;},
+    &quot;users&quot;: {&quot;active&quot;},
+}
+
+
+def _values(table, creating):
+    data = body()
+    required = set(_REQUIRED[table]) if creating else set()
+    if not data or required - data.keys() or data.keys() - (_PATCH[table] | required):
+        fail(400, &quot;invalid_field&quot;, &quot;缺少必要欄位或含不允許的欄位&quot;)
+    for key, value in data.items():
+        if key == &quot;active&quot;:
+            if type(value) not in (int, bool) or value not in (0, 1):
+                fail(400, &quot;invalid_field&quot;, &quot;active 必須是 0 或 1&quot;)
+            data[key] = int(value)
+        elif key.endswith(&quot;_id&quot;) or key in (&quot;duration_minutes&quot;, &quot;amount&quot;, &quot;surcharge&quot;):
+            minimum = 0 if key in (&quot;amount&quot;, &quot;surcharge&quot;) else 1
+            maximum = 2**63 - 1 if key.endswith(&quot;_id&quot;) else 1000000
+            if type(value) is not int or not minimum &lt;= value &lt;= maximum:
+                fail(400, &quot;invalid_field&quot;, f&quot;{key} 必須是 {minimum} 到 {maximum} 的整數&quot;)
+        elif key == &quot;poster&quot;:
+            if value is None or (isinstance(value, str) and not value.strip()):
+                data[key] = None
+            elif not isinstance(value, str) or poster_file(value) is None:
+                fail(400, &quot;invalid_field&quot;, &quot;海報僅限可用的本地素材&quot;)
+        elif key == &quot;layout&quot;:
+            data[key] = _layout(value)
+        elif key == &quot;starts_at&quot;:
+            try:
+                dt = datetime.fromisoformat(value.replace(&quot;Z&quot;, &quot;+00:00&quot;))
+                if dt.tzinfo is None:
+                    raise ValueError
+                data[key] = dt.astimezone(TAIPEI).isoformat()
+            except (AttributeError, ValueError, OverflowError, OSError):
+                fail(400, &quot;invalid_time&quot;, &quot;請提供含時區的 ISO 開演時間&quot;)
+        else:
+            limit = 5000 if key == &quot;synopsis&quot; else 250
+            if not isinstance(value, str) or len(value) &gt; limit or &quot;\x00&quot; in value:
+                fail(400, &quot;invalid_field&quot;, f&quot;{key} 必須是 {limit} 字內的文字&quot;)
+            data[key] = value.strip()
+            if not data[key] and key in (&quot;title&quot;, &quot;name&quot;, &quot;version&quot;):
+                fail(400, &quot;invalid_field&quot;, f&quot;{key} 不可空白&quot;)
+    return data
+
+
+def _read(db, table, row_id):
+    if row_id &gt; 2**63 - 1:
+        fail(404, &quot;not_found&quot;, &quot;查無此紀錄&quot;)
+    row = db.execute(f&quot;SELECT {_SAFE[table]} FROM {table} WHERE id=?&quot;, (row_id,)).fetchone()
+    if row is None:
+        fail(404, &quot;not_found&quot;, &quot;查無此紀錄&quot;)
+    return _item(row)
+
+
+def _item(row):
+    result = dict(row)
+    for key in (&quot;layout&quot;, &quot;unavailable&quot;):
+        if result.get(key):
+            result[key] = json.loads(result[key])
+    for key in (&quot;created_at&quot;, &quot;updated_at&quot;, &quot;expires_at&quot;, &quot;issued_at&quot;, &quot;redeemed_at&quot;):
+        if result.get(key) is not None:
+            result[key] = iso(result[key])
+    return result
+
+
+def _list(db, table):
+    limit = _number(&quot;limit&quot;, 50, 1, 200)
+    offset = _number(&quot;offset&quot;, 0, 0, 2147483647)
+    order = &quot;showtime_id DESC,seat_id&quot; if table == &quot;showtime_seats&quot; else &quot;id DESC&quot;
+    total = db.execute(f&quot;SELECT count(*) FROM {table}&quot;).fetchone()[0]
+    rows = db.execute(f&quot;SELECT {_SAFE[table]} FROM {table} ORDER BY {order} LIMIT ? OFFSET ?&quot;,
+                      (limit, offset))
+    return dict(table=table, items=[_item(row) for row in rows],
+                total=total, limit=limit, offset=offset)
+
+
+@bp.get(&quot;/records/&lt;table&gt;&quot;)
+def records(table):
+    with transaction() as (db, now):
+        require_user(db, admin=True)
+        if table not in _SAFE:
+            fail(404, &quot;not_found&quot;, &quot;查無可供查詢的資料表&quot;)
+        expire(db, now)
+        return _list(db, table)
+
+
+@bp.route(&quot;/&lt;table&gt;&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+@bp.route(&quot;/&lt;table&gt;/&lt;int:row_id&gt;&quot;, methods=[&quot;GET&quot;, &quot;PATCH&quot;, &quot;DELETE&quot;])
+def manage(table, row_id=None):
+    with transaction() as (db, now):
+        user = require_user(db, admin=True)
+        if table not in _PATCH:
+            fail(404, &quot;not_found&quot;, &quot;查無可管理的資料表&quot;)
+        expire(db, now)
+        current = _read(db, table, row_id) if row_id is not None else None
+        if request.method in (&quot;GET&quot;, &quot;HEAD&quot;):
+            return {&quot;item&quot;: current} if current else _list(db, table)
+        if table == &quot;users&quot; and (request.method != &quot;PATCH&quot; or current[&quot;role&quot;] != &quot;member&quot;):
+            fail(403, &quot;forbidden&quot;, &quot;只允許變更一般會員啟用狀態&quot;)
+        values = {&quot;active&quot;: 0} if request.method == &quot;DELETE&quot; else _values(table, current is None)
+        try:
+            if current:
+                _check_update(db, table, current, values)
+                assignments = &quot;,&quot;.join(f&quot;{key}=?&quot; for key in values)
+                db.execute(f&quot;UPDATE {table} SET {assignments} WHERE id=?&quot;, (*values.values(), row_id))
+            else:
+                row_id = _create(db, table, values, now)
+        except sqlite3.IntegrityError as exc:
+            reject_trigger(exc)
+            fail(409, &quot;conflict&quot;, &quot;資料重複或違反關聯限制&quot;)
+        require_free_hall(db, now, _rescheduled(db, table, row_id, current, values))
+        if table == &quot;users&quot; and not values[&quot;active&quot;]:
+            db.execute(&quot;DELETE FROM sessions WHERE user_id=?&quot;, (row_id,))
+        audit(db, now, user[&quot;id&quot;], f&quot;admin.{table}.{request.method.lower()}&quot;,
+              f&quot;id={row_id},fields={&#x27;,&#x27;.join(sorted(values))}&quot;)
+        return {&quot;item&quot;: _read(db, table, row_id)}, 200 if current else 201
+
+
+def _rescheduled(db, table, row_id, current, values):
+    &quot;&quot;&quot;Shows whose hours this request claimed or extended. Other edits stay allowed,
+    so an overlap from an older database never blocks disabling or repricing it.&quot;&quot;&quot;
+    if table == &quot;showtimes&quot;:
+        before = current or {}
+        if values.get(&quot;active&quot;, before.get(&quot;active&quot;, 1)) and any(
+               key in values and values[key] != before.get(key)
+               for key in (&quot;starts_at&quot;, &quot;movie_id&quot;, &quot;active&quot;)):
+            return {row_id}
+    elif (table == &quot;movies&quot; and current and &quot;duration_minutes&quot; in values
+          and effective_duration(values[&quot;duration_minutes&quot;]) &gt; effective_duration(current[&quot;duration_minutes&quot;])):
+        return {row[0] for row in db.execute(&quot;SELECT id FROM showtimes WHERE movie_id=?&quot;, (row_id,))}
+    return set()
+
+
+def _check_update(db, table, current, values):
+    if table == &quot;auditoriums&quot;:
+        name = values.get(&quot;name&quot;, current[&quot;name&quot;])
+        # Keep deactivation available even for legacy duplicates.
+        if name.strip() != current[&quot;name&quot;].strip() or (not current[&quot;active&quot;] and values.get(&quot;active&quot;)):
+            require_distinct_auditorium(db, current[&quot;cinema_id&quot;], name, current[&quot;id&quot;])
+    if table == &quot;showtimes&quot; and any(
+        key in values and values[key] != current[key]
+        for key in (&quot;starts_at&quot;, &quot;version&quot;, &quot;movie_id&quot;)
+    ):
+        if db.execute(&quot;SELECT 1 FROM orders WHERE showtime_id=? LIMIT 1&quot;,
+                      (current[&quot;id&quot;],)).fetchone():
+            fail(409, &quot;conflict&quot;, &quot;已有訂單紀錄，請另建場次&quot;)
+
+
+def _create(db, table, values, now):
+    if table == &quot;auditoriums&quot;:
+        require_distinct_auditorium(db, values[&quot;cinema_id&quot;], values[&quot;name&quot;])
+    if table == &quot;showtimes&quot;:
+        hall = _read(db, &quot;auditoriums&quot;, values[&quot;auditorium_id&quot;])
+        if hall[&quot;cinema_id&quot;] != values[&quot;cinema_id&quot;]:
+            fail(400, &quot;invalid_field&quot;, &quot;影廳不屬於指定影城&quot;)
+    columns = &quot;,&quot;.join(values)
+    placeholders = &quot;,&quot;.join(&quot;?&quot; for _ in values)
+    row_id = db.execute(f&quot;INSERT INTO {table} ({columns}) VALUES ({placeholders})&quot;,
+                        tuple(values.values())).lastrowid
+    if table == &quot;showtimes&quot;:
+        create_snapshot(db, row_id, hall[&quot;id&quot;], iso(now), hall[&quot;layout&quot;], [])
+    return row_id
+
+
+@bp.get(&quot;/stats&quot;)
+def stats():
+    with transaction() as (db, now):
+        require_user(db, admin=True)
+        expire(db, now)
+        orders = dict(db.execute(&quot;SELECT status,count(*) FROM orders GROUP BY status&quot;))
+        seats = dict(db.execute(&quot;SELECT status,count(*) FROM showtime_seats GROUP BY status&quot;))
+        tickets, redeemed = db.execute(&quot;SELECT count(*),count(redeemed_at) FROM tickets&quot;).fetchone()
+        members = db.execute(&quot;SELECT count(*) FROM users WHERE role=&#x27;member&#x27;&quot;).fetchone()[0]
+        revenue = db.execute(&quot;SELECT coalesce(sum(total),0) FROM orders WHERE status=&#x27;paid&#x27;&quot;).fetchone()[0]
+        return dict(pending_conflicts=list(pending_conflicts(db, now)),
+                    orders_by_status=orders, revenue=revenue, paid_orders=orders.get(&quot;paid&quot;, 0),
+                    tickets=tickets, redeemed=redeemed, members=members,
+                    held_seats=seats.get(&quot;held&quot;, 0), sold_seats=seats.get(&quot;sold&quot;, 0),
+                    available_seats=seats.get(&quot;available&quot;, 0))
+</code></pre><footer><a href="#top">回本頁開頭</a><a href="../../index.html">回上台入口</a></footer></article></main></body></html>

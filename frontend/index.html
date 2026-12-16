@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a0c">
+<title>CinePass｜台南雙館快速購票（模擬）</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/ticket.css">
+<link rel="stylesheet" href="/css/history.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="top">
+  <div class="top-in">
+    <span class="brand">CinePass</span>
+    <span class="sim-badge">模擬系統</span>
+    <nav class="nav" aria-label="主選單">
+      <button type="button" class="btn btn-ghost nav-btn" data-cp="nav" data-value="buy" aria-current="page">購票</button>
+      <button type="button" class="btn btn-ghost nav-btn" data-cp="nav" data-value="orders">我的訂單</button>
+    </nav>
+    <span class="top-gap"></span>
+    <span id="who" class="who" hidden></span>
+    <a id="admin-link" class="btn btn-ghost" href="/admin.html" hidden>管理後台</a>
+    <button type="button" class="btn btn-ghost" id="btn-login" data-cp="login">登入／註冊</button>
+    <button type="button" class="btn btn-ghost" id="btn-logout" data-cp="logout" hidden>登出</button>
+    <button type="button" class="btn btn-ghost" data-cp="reset">重來</button>
+  </div>
+</header>
+
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="hero-in">
+    <div id="movies" class="movies" role="group" aria-label="選擇電影"></div>
+    <h1 id="hero-title" class="hero-title">載入中…</h1>
+    <p id="hero-meta" class="hero-meta"></p>
+    <p id="hero-syn" class="hero-syn"></p>
+  </div>
+</section>
+
+<main id="main" class="main" tabindex="-1">
+  <p class="notice" data-cp="notice" role="status" aria-live="polite" data-type="info">載入場次中…</p>
+
+  <div id="view-buy">
+    <section class="desk" aria-label="快速購票台">
+      <div class="desk-head">
+        <h2 class="h2">快速購票台</h2>
+        <p class="note">所有時間為台北時間 UTC+8；場次、票價、座位與付款皆為<strong>模擬</strong>資料，不連接真實影城。</p>
+      </div>
+      <div id="dates" class="dates" role="group" aria-label="選擇日期"></div>
+      <div id="compare" class="compare" data-cp="compare" role="group" aria-label="兩館場次比較"></div>
+    </section>
+
+    <div class="cols">
+      <section class="seats" aria-labelledby="seats-h">
+        <h2 class="h2" id="seats-h">選擇座位</h2>
+        <p id="seat-sum" class="note"></p>
+        <div id="seatmap" class="seatmap-host"></div>
+        <p id="sync" class="sync" role="status" aria-live="off"></p>
+        <p id="seat-note" class="msg seat-note" aria-hidden="true" hidden></p>
+      </section>
+      <aside id="panel" class="panel" aria-label="訂單面板"></aside>
+    </div>
+  </div>
+
+  <div id="view-orders" hidden>
+    <section class="orders" aria-labelledby="orders-h">
+      <h2 class="h2" id="orders-h">我的訂單</h2>
+      <div id="orders-host"></div>
+    </section>
+  </div>
+</main>
+
+<div id="bar" class="bar" aria-label="快速操作列"></div>
+
+<dialog id="dlg-auth" class="sheet" aria-labelledby="auth-title">
+  <form id="auth-form" method="dialog" novalidate>
+    <h2 id="auth-title" class="h2">登入</h2>
+    <p class="note">會員帳號僅存在本機資料庫，所有購票皆為模擬。</p>
+    <div class="auth-tabs" role="group" aria-label="登入或註冊">
+      <button type="button" class="btn btn-sm" data-cp="auth-mode" data-value="login" aria-pressed="true">登入</button>
+      <button type="button" class="btn btn-sm" data-cp="auth-mode" data-value="register" aria-pressed="false">註冊新帳號</button>
+    </div>
+    <label class="field"><span>帳號（3–32 個英數字、底線、點、連字號）</span>
+      <input class="input" id="auth-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="field"><span>密碼（8–128 字）</span>
+      <input class="input" id="auth-pass" name="password" type="password" autocomplete="current-password" required></label>
+    <p id="auth-msg" class="msg" data-type="error" role="alert" hidden></p>
+    <div class="auth-actions">
+      <button type="submit" class="btn btn-primary" id="auth-submit" data-cp="auth-submit">登入</button>
+      <button type="button" class="btn" data-cp="auth-close">取消</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/js/util.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/ticket.js"></script>
+<script src="/js/seatmap.js"></script>
+<script src="/js/history.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

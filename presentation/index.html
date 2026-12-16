@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><title>CinePass 可攜上台包 ｜ CinePass</title></head><body><main><nav><span class="logo">CinePass <small>V4.1　可攜上台包</small></span><div class="links"><a href="#talk">講者資料</a><a href="#db">資料庫</a><a href="#web">網站試用</a></div></nav>
+<section class="hero"><img src="preview/cover.png" alt="CinePass 電影院代理購票模擬系統，F8 座位"><div class="copy">
+<div class="eyebrow">15 分鐘　／　主講 14 頁 ＋ 附錄 3 頁</div>
+<h1>從 F8 開始報告</h1>
+<div class="links"><a class="primary" href="講者資料/CinePass-逐步播放.html" target="_blank" rel="noopener">▶　逐步播放</a><a href="CinePass-K3-R2.pdf">投影 PDF ↗</a><a href="CinePass-K3-R2.pptx" download>可編輯 PPTX ↓</a></div>
+<div class="links" style="margin-top:16px"><a id="screens" href="離線講解.html">投影離線講解</a> <a href="screens.html">逐張看圖</a><span style="color:#bad7eb">彩排站畫面重繪　獨立模擬資料</span></div><small>離線講解用 ← → 換圖，停止分享後按瀏覽器「上一頁」返回。<br>逐步播放可從瀏覽器選單進入全螢幕。<br>← → 逐步進退　　R 重播本頁　　B 黑屏　　Q 回第 14 頁</small></div></section>
+<div class="box" style="margin-top:16px"><div class="links"><strong>彩排用補圖版　／　P11 選片與雙館場次</strong><a class="button" href="講者資料/CinePass-K3-R2-補圖逐步播放.html" target="_blank" rel="noopener">補圖逐步播放</a><a href="CinePass-K3-R2-補圖版.pdf">補圖 PDF ↗</a><a href="CinePass-K3-R2-補圖版.pptx" download>補圖 PPTX ↓</a></div><p>第 11 頁使用同廠試用版重繪圖，僅供講解。正式驗收畫面尚待提供。原圖解版保留 17 頁與核定講稿。</p></div>
+<div class="grid">
+<section id="talk" class="card"><div class="eyebrow">01　／　講者資料</div><h2>依序接棒</h2>
+<a class="row" href="講者資料/02-講者一-P01至05.html">講者一　P01–05<small>00:00–04:30</small></a>
+<a class="row" href="講者資料/03-講者二-P06至09.html">講者二　P06–09<small>05:00–10:00</small></a>
+<a class="row" href="講者資料/04-講者三-P10至14.html">講者三　P10–14<small>10:30–15:00</small></a>
+<p class="muted">兩次交接各留 30 秒。第 14 頁收尾，提問時再按 A 進附錄。</p>
+<div class="links"><a href="講者資料/01-三人離線彩排.html">三人合稿</a><a href="講者資料/05-逐頁講者備忘稿.txt">逐頁備忘</a><a href="講者資料/講者提示.html">講者提示與節拍</a></div>
+<div class="links"><a href="講者資料/06-老師追問與來源.html">教師問答</a><a href="講者資料/06-老師追問與來源.html#p17-admin">P17 後台對照</a><a href="資料庫/P16-P17-唯讀查庫.html">查庫對照與無碼摘要</a><a href="講者資料/07-上台解法.txt">簡短答法</a></div></section>
+<section id="db" class="card"><div class="eyebrow">02　／　資料庫</div><h2>同一場的 F8 怎麼避免賣兩次？</h2>
+<a class="row" href="資料庫/docs/conflict-protection.md.html">衝突防護與處理流程<small>15 種情境</small></a>
+<a class="row" href="資料庫/docs/conflict-protection.md.html#s6">不開站核對資料結構<small>15 項檢查 · 2 個時段算例</small></a><a class="row" href="資料庫/docs/erd-data-dictionary.md.html#s1">關聯圖與資料字典<small>16 張表 · 21 組外鍵</small></a>
+<a class="row" href="資料庫/P16-P17-唯讀查庫.html">P16、P17 唯讀查庫對照<small>先辨識 5180 · 對帳與票數</small></a>
+<a class="row" href="資料庫/docs/queries.sql.html">唯讀查詢範例<small>Q01–Q21</small></a>
+<p class="muted"><a href="資料庫/docs/conflict-protection.md.html#s3">C1–C15</a> 列出交易情境，其中撞場由後端判斷。<a href="資料庫/docs/conflict-protection.md.html#s6">S01–S15</a> 只核對資料結構，無法證明交易情境都已通過。</p>
+<div class="links"><a href="資料庫/backend/schema.sql.html">建表 SQL</a><a href="資料庫/backend/check_consistency.sql.html">一致性查核</a><a href="資料庫/docs/conflict-protection.md.html#s5">撞場判讀</a><a href="資料庫/README.md.html#reference">後端原文</a></div>
+<div class="links"><a href="資料庫/docs/rehearsal.md.html">雙會員彩排腳本</a><a href="資料庫/docs/data-source-and-import.md.html">模擬資料來源</a></div></section></div>
+<section id="web" class="card"><div class="eyebrow">03　／　網站試用　·　Trial1445</div>
+<h2>示範前，先確認有沒有本機彩排站</h2><p class="box"><strong>可攜版請解壓到新資料夾。</strong> 網站、教材與唯讀工具整套使用。不要覆蓋原包、搬入舊庫或更改快啟標記。<a href="checklist.html#portable">核對版本</a></p>
+<p><b>若專案已啟動本機彩排站，直接沿用該站與專案說明，不必再跑試包。</b>彩排站和獨立試包分開儲存資料，帳號與訂單不會同步。</p>
+<p>只有自行試用才需要以下步驟。兩者不能同時使用 <code>5180</code>。若已被占用，先確認服務來源，請勿停止不明服務。</p>
+<div class="site"><div><p>預載 42 場，全程模擬，不扣款、不能入場。簡報和文件可以直接離線看。</p>
+<div class="links"><a class="button" href="網站/CinePass-Trial1445-macOS-arm64.zip" download>取用 Mac 可攜試包 ↓</a><a href="資料庫/先讀我.md.html">完整啟動說明</a></div>
+<p class="muted">快速啟動適用 Apple Silicon Mac，需備妥 uv 和已快取的 Python 3.12、Flask 3.1.3、qrcode 8.2。沒有快取時可用 <a href="資料庫/離線啟動.md.html">ARM64 Docker 備援</a>。</p></div>
+<div><p>解開「網站」內的 ZIP，在 <code>Trial1445</code> 目錄開終端機。先核對六個檔案，再檢查內層來源。兩步都成功且 5180 未被占用才啟動。</p><pre>shasum -a 256 -c SHA256SUMS</pre><pre>sh start-trial.sh check</pre>
+<p>首次要用後台，先執行 <code>sh start-trial.sh admin</code> 自設專用密碼。只看購票可直接啟動。</p><pre>sh start-trial.sh</pre>
+<p>看到啟動訊息後，才在瀏覽器輸入 <code>http://127.0.0.1:5180/</code>。會員與管理員分用獨立瀏覽器設定檔，僅填虛構資料。自行啟動的試包用完後，只在啟動它的終端機按 Ctrl+C。</p></div></div>
+<details><summary>場次已過期，怎麼重排？</summary><p>在後台「資料管理」核對影城、影廳和電影。為《逆光航線》找未來 112 分鐘的完整空檔，例如 14:00 到 15:52。確認同廳沒有重疊，新增場次，記下新編號，再為它設定全票 300 元。重新整理會員頁選新日期。保留舊訂單，不改系統時間。</p><a href="資料庫/docs/rehearsal.md.html#s5">開啟第 5 節補排步驟</a></details>
+<div class="box"><b>示範前先停投影。</b> 付款、看票、核銷與重試都在講者端完成。手動清空核銷欄，收起電子票，確認沒有票碼、QR 碼或個資，再回 P12 恢復投影。<a href="demo.html">查看示範提示卡</a></div></section>
+<footer><span>講者問答保留各次測試版本。網站僅供本機試用，未正式部署或完成跨廠獨立驗證。</span><div class="flex"><a href="preview/overview.jpg">全頁預覽</a><a href="checklist.html">版本與檢查</a></div></footer></main></body></html>

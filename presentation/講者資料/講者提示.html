@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';img-src data:;base-uri 'none'">
+<link rel="icon" href="data:,"><title>CinePass ｜ 講者提示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132e47;background:#eaf1f4;font:17px/1.62 system-ui,'PingFang TC','Microsoft JhengHei',sans-serif}
+main{max-width:980px;margin:24px auto;background:#fff;box-shadow:0 5px 25px #1231}
+header{color:#fff;background:#081c33;border-radius:8px;padding:17px 34px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header strong{color:#60f5e7;font-size:22px}header span{font-size:14px}a{padding:8px 16px;background:#61ecdf;font-weight:700;text-decoration:none;color:#072440;border-radius:6px}
+section{padding:22px 34px}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,30px);line-height:1.35;margin:6px 0 12px}h2{font-size:20px;margin-bottom:8px}.tag{color:#006e71;font-size:14px;font-weight:750;letter-spacing:.08em}
+.talk{font-size:19px;line-height:1.65;padding:12px 18px;border-radius:8px;background:#e4f8f5}
+.note{margin-top:10px}.meta,footer{font-size:14px;color:#425970}.meta{margin-top:8px}
+.two{display:grid;grid-template-columns:1.14fr 1fr;gap:30px;border-top:1px solid #d5e2e7}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;vertical-align:top;border-top:1px solid #dce7ed;padding:5px 6px}th{white-space:nowrap;color:#006366}b{color:#005969}
+footer{padding:0 34px 20px}footer p{border-top:1px solid #becfd6;padding-top:10px;overflow-wrap:anywhere}
+@media(max-width:780px){main{margin:0}.two{grid-template-columns:1fr;gap:18px}section,header,footer{padding:16px}}
+@page{size:A4;margin:14mm}
+@media print{main{box-shadow:none;margin:0}body,header{color:#112941;background:white}header{border-top:0;border-bottom:1px solid}header strong{color:#112941}header a{display:none}section,header,footer{padding:10px 0}.two{grid-template-columns:1.14fr 1fr;gap:15px}body,.talk{font-size:11pt}table,.meta,footer{font-size:9pt}h1{font-size:17pt}h2{font-size:13pt}}
+nav{margin:14px 0 0}nav a{display:inline-block;font-size:15px}.follow{border-top:1px solid #c4d6da}.follow h2{margin-top:5px}thead th{background:#e5f6f5}thead th,td{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){thead th,td{font-size:14px;padding:5px 3px}thead th{width:25%}.two th{white-space:normal}.two{min-width:0}.two>div{min-width:0}}
+@media print{nav{display:none}table,.follow,.two{break-inside:avoid}}</style></head>
+<body><main><header><strong>CinePass</strong><span>講者專用　／　15 分鐘含交棒</span><a id="screens" href="../離線講解.html">投影離線講解</a> <a href="../screens.html">逐張看圖</a><a href="CinePass-逐步播放.html">開啟投影版 ↗</a><span style="flex-basis:100%">同廠重繪圖只供講解，採獨立模擬資料。訪客只選了 F8，另一位會員先保留並完成模擬付款。後台顯示一張票，尚未核銷。逾時接手與雙票核銷是另外兩個案例。停止分享後按瀏覽器「上一頁」返回。</span><a href="../資料庫/P16-P17-唯讀查庫.html">P16、P17 唯讀查庫對照</a><a href="../資料庫/交易摘要.html" target="_blank" rel="noopener">無碼投影摘要 ↗</a></header>
+<section><p class="tag">P17　老師追問　／　不計入主講時間</p>
+<h1>廳號不同，後台為什麼會同時停賣兩場？</h1>
+<p class="talk">「同一廳號有完整的時間和片長，就能算出有沒有撞場。不同廳號可能是同一間廳登記了兩次。這次同館兩個廳名去掉首尾空白後完全相同，放映時間也重疊，所以兩場都先停售，等管理員核對。」</p>
+<p class="note">1 號廳第 6 場在 19:30 開演，F8 已付款。3 號廳第 43 場在 19:31 開演，F8 仍在保留中。兩個廳名只差首尾空白。</p>
+<table><thead><tr><th>核對時點</th><th>離線查核（SQL）</th><th>後台待處理</th><th>兩場查座</th></tr></thead><tbody><tr><td>更名前</td><td>列出第 6、43 場</td><td>1 筆</td><td>均遭拒絕（409）</td></tr><tr><td>核實為不同實體廳，更名後更新總覽</td><td>不再列出</td><td>0 筆</td><td>均可查詢（200）</td></tr></tbody></table>
+<p class="note">管理員經管理程式介面（API）更正 3 號廳名稱，再在後台按「立即更新」。原訂單、明細、付款與票券逐筆不變。這次沒有操作更名表單，也沒有重新買票或出票。</p>
+<p class="note"><b>兩個對照</b>　異館同名不互擋。前場 19:30 開演，放映 112 分鐘，21:22 正好可以接場。</p>
+<p class="meta">本次同廠試包只確認恢復查座。舊版雙售兩張 F8 票與下方六案復售分開說明。正式交付版尚待獨立驗證，未放行。</p>
+<nav><a href="06-老師追問與來源.html#p17-admin">查看教師問答與依據 ↗</a></nav></section>
+<section class="follow"><p class="tag">另案　／　六組升級與復售測試</p>
+<h2>影廳更名後，舊訂單還看得到原本的廳名嗎？</h2>
+<p class="talk">「在這次模擬中，管理員先核實兩個編號代表不同的實體影廳，才更正其中一廳的名稱，讓兩場恢復售票。再查舊訂單，看到的是現在的廳名。原本兩筆付款、兩張票都沒變。要知道購票當時的廳名，還得另查有沒有保留名稱快照或更名紀錄。」</p>
+<p class="note"><b>如果其實是同一間廳呢？</b> 兩場時間重疊就繼續停售，核對場次、訂單與票券。不能只改名字讓系統放行。</p>
+<p class="meta">本機模擬涵蓋 3 種售票狀態，各走直接升級與還原後升級，共 6 案、27 次完整性檢查。只有兩案原先兩場都已付款，這兩案比對舊訂單時，只有影廳欄位 auditorium 改變。沒有驗證正式資料庫或跨廠部署。</p></section>
+<section class="two"><div><h2>播放操作</h2><table>
+<tr><th>→ 或空白鍵</th><td>前進一步，揭示完才換頁</td></tr>
+<tr><th>←</th><td>退一步，可退到上一頁末步</td></tr>
+<tr><th>R ／ Home</th><td>重播本頁 ／ 從第 1 頁開始</td></tr>
+<tr><th>頁碼＋Enter</th><td>跳到該頁起點，例如 13</td></tr>
+<tr><th>A ／ Q</th><td>進附錄 ／ 回第 14 頁</td></tr>
+<tr><th>B</th><td>黑屏，再按恢復原步驟</td></tr></table>
+<p class="meta">點畫面左側五分之一後退，其餘處前進。附錄右上方可點「返回 P14」。只分享投影版。若 F 無反應，請從瀏覽器選單進入全螢幕。</p></div>
+<div><h2>揭示時點　<span class="tag">從開場起算</span></h2>
+<table>
+<tr><th>P02</th><td>00:48　會員 B 加入</td></tr>
+<tr><th>P05</th><td>03:35、04:00　保留與取票</td></tr>
+<tr><th>P07</th><td>06:40　快照與現況</td></tr>
+<tr><th>P09</th><td>09:05　訂單與明細</td></tr>
+<tr><th>P10</th><td>10:45、11:10、11:35<br>先寫入、再檢查、整單回滾</td></tr>
+<tr><th>P13</th><td>13:25、13:45、14:05<br>搶位、接手、出票</td></tr></table>
+<p class="meta">P05 和 P09 結束各留 30 秒交棒。P14 收尾，提問再進附錄。全程手動換頁。</p></div></section>
+<footer><p>後台對照　Trial1406　·　g5guide/REPORT.md　711feee8d852　·　demo.log　21ef431102fd</p><p>復售依據　Trial1406 本機模擬紀錄　·　handoff/web/W0-local/neon1406/results.jsonl　·　cf502b9b316b</p></footer></main></body></html>

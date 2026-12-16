@@ -1,0 +1,264 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><link rel="stylesheet" href="../../style.css"><title>backend/catalog.py ｜ CinePass</title></head><body><main><nav><a class="logo" href="../../index.html">CinePass <small>V4.1　回上台入口</small></a><div class="links"><a href="../../index.html#db">資料庫</a><a href="../../index.html#web">網站試用</a></div></nav><article class="sheet" id="top"><h1>backend/catalog.py</h1><div class="box src"><span class="stamp">Trial1445</span>以下示例以試包內層的完整 CinePass 目錄為準。此頁僅供查閱。　<a href="../原文/CinePass/backend/catalog.py" download>取用原檔 ↓</a></div><pre><code>&quot;&quot;&quot;CinePass V4.1 offline import. Transaction and import log belong to the caller.&quot;&quot;&quot;
+
+import json
+import re
+import sqlite3
+from datetime import datetime, timedelta, timezone
+
+from .core import (fail, occupied_starts, reject_trigger, require_free_hall, slot_conflict,
+                   slot_key)
+
+
+TAIPEI = timezone(timedelta(hours=8))
+
+
+def _require(valid, field):
+    if not valid:
+        fail(400, &quot;invalid_catalog&quot;, f&quot;目錄欄位缺漏、格式錯誤或資料衝突：{field}&quot;)
+
+
+def _text(value, field):
+    _require(isinstance(value, str) and value.strip() and &quot;\x00&quot; not in value, field)
+    return value
+
+
+def _timestamp(value, field):
+    try:
+        parsed = datetime.fromisoformat(_text(value, field).replace(&quot;Z&quot;, &quot;+00:00&quot;))
+        _require(parsed.tzinfo is not None, field)
+        return parsed.astimezone(TAIPEI).isoformat()
+    except (ValueError, OverflowError):
+        fail(400, &quot;invalid_catalog&quot;, f&quot;{field} 需要含時區的日期時間&quot;)
+
+
+def validate_layout(layout):
+    &quot;&quot;&quot;Validate aisle gaps and return seat labels in display order.&quot;&quot;&quot;
+    _require(isinstance(layout, list) and layout, &quot;layout&quot;)
+    labels = []
+    for row in layout:
+        _require(isinstance(row, list) and row, &quot;layout&quot;)
+        labels.extend(_text(label, &quot;layout&quot;) for label in row if label is not None)
+    _require(labels and len(labels) == len(set(labels)), &quot;layout&quot;)
+    return labels
+
+
+def _blocked(unavailable, labels):
+    _require(isinstance(unavailable, list) and all(isinstance(x, str) for x in unavailable),
+             &quot;unavailable&quot;)
+    blocked = set(unavailable)
+    _require(len(blocked) == len(unavailable) and blocked.issubset(labels), &quot;unavailable&quot;)
+    return blocked
+
+
+def create_snapshot(db, showtime_id, auditorium_id, captured_at, layout, unavailable):
+    &quot;&quot;&quot;Store the first successful seat map. Never infer sales from blocked seats.&quot;&quot;&quot;
+    labels = validate_layout(layout)
+    blocked = _blocked(unavailable, labels)
+    stamp = _timestamp(captured_at, &quot;captured_at&quot;)
+    db.execute(
+        &quot;INSERT INTO seat_snapshots(showtime_id,captured_at,layout,unavailable) VALUES (?,?,?,?)&quot;,
+        (showtime_id, stamp, json.dumps(layout), json.dumps(unavailable)),
+    )
+    db.executemany(
+        &quot;INSERT INTO seats(auditorium_id,label) VALUES (?,?) ON CONFLICT(auditorium_id,label) DO NOTHING&quot;,
+        ((auditorium_id, label) for label in labels),
+    )
+    ids = dict(db.execute(&quot;SELECT label,id FROM seats WHERE auditorium_id=?&quot;, (auditorium_id,)))
+    db.executemany(
+        &quot;INSERT INTO showtime_seats(showtime_id,seat_id,status) VALUES (?,?,?)&quot;,
+        ((showtime_id, ids[label], &quot;unavailable&quot; if label in blocked else &quot;available&quot;)
+         for label in labels),
+    )
+    return len(labels)
+
+
+def _records(payload, table):
+    rows = payload.get(table)
+    _require(isinstance(rows, list) and rows, table)
+    seen = set()
+    for row in rows:
+        _require(isinstance(row, dict), table)
+        _require(row.get(&quot;source&quot;, payload[&quot;source&quot;]) == payload[&quot;source&quot;], table + &quot;.source&quot;)
+        if table != &quot;showtimes&quot;:
+            key = _text(row.get(&quot;id&quot;), table + &quot;.id&quot;)
+            _require(key.startswith(&quot;sim-&quot;) and key not in seen, table + &quot;.id&quot;)
+            seen.add(key)
+        yield row
+
+
+def require_distinct_auditorium(db, cinema_id, name, current_id=None):
+    &quot;&quot;&quot;Call under the writer lock. Inactive IDs can still own paid or held seats.&quot;&quot;&quot;
+    key = name.strip()
+    rows = db.execute(&quot;SELECT id,name FROM auditoriums WHERE cinema_id=? ORDER BY id&quot;,
+                      (cinema_id,))
+    for row in rows:
+        if row[&quot;id&quot;] != current_id and row[&quot;name&quot;].strip() == key:
+            fail(409, &quot;auditorium_conflict&quot;,
+                 f&quot;此館已有同名影廳（編號 {row[&#x27;id&#x27;]}，含停用紀錄）。請核對影廳編號，&quot;
+                 &quot;沿用原廳或確認為不同影廳後更正名稱。&quot;)
+
+
+def _entity(db, counts, table, source, external_id, **values):
+    # Table and column names come only from explicit call sites, never the catalog.
+    keys = dict(source=source, external_id=external_id)
+    if table == &quot;showtimes&quot;:
+        keys[&quot;cinema_id&quot;] = values.pop(&quot;cinema_id&quot;)
+    where = &quot; AND &quot;.join(f&quot;{column}=?&quot; for column in keys)
+    existing = db.execute(f&quot;SELECT * FROM {table} WHERE {where}&quot;, tuple(keys.values())).fetchone()
+    if existing:
+        for column in (&quot;cinema_id&quot;, &quot;movie_id&quot;, &quot;auditorium_id&quot;, &quot;starts_at&quot;, &quot;version&quot;):
+            if column in values:
+                _require(existing[column] == values[column], table + &quot;.&quot; + column)
+        return existing[&quot;id&quot;]
+    if table == &quot;auditoriums&quot;:
+        require_distinct_auditorium(db, values[&quot;cinema_id&quot;], values[&quot;name&quot;])
+    fields = {**keys, **values}
+    placeholders = &quot;,&quot;.join(&quot;?&quot; for _ in fields)
+    row = db.execute(f&quot;INSERT INTO {table} ({&#x27;,&#x27;.join(fields)}) VALUES ({placeholders})&quot;,
+                     tuple(fields.values()))
+    counts[table] += 1
+    return row.lastrowid
+
+
+def _save_show(db, counts, show, source, cinemas, halls, movies, seen):
+    _require(show[&quot;source&quot;] == source, &quot;showtimes.source&quot;)
+    cinema = cinemas[show[&quot;cinema_id&quot;]]
+    hall, owner, layout = halls[show[&quot;auditorium_id&quot;]]
+    _require(owner == cinema, &quot;showtimes.cinema_id&quot;)
+    movie = movies[show[&quot;movie_id&quot;]]
+    starts = _timestamp(show[&quot;starts_at&quot;], &quot;starts_at&quot;)
+    version = _text(show[&quot;version&quot;], &quot;version&quot;)
+    external_id = show.get(&quot;id&quot;)
+    fallback = json.dumps([show[&quot;auditorium_id&quot;], show[&quot;movie_id&quot;], version, starts])
+    if external_id is None or external_id == &quot;&quot;:
+        external_id = fallback
+    else:
+        _require(_text(external_id, &quot;showtimes.id&quot;).startswith(&quot;sim-&quot;), &quot;showtimes.id&quot;)
+
+    slot = slot_key(hall, starts)
+    if slot in seen:
+        slot_conflict()
+    seen.add(slot)
+    known = db.execute(&quot;SELECT id FROM showtimes WHERE source=? AND cinema_id=? AND external_id=?&quot;,
+                       (source, cinema, external_id)).fetchone()
+    # An administrator&#x27;s edit outranks the catalog. Any other mismatch is still rejected.
+    edited = known and db.execute(
+        &quot;SELECT 1 FROM audit_logs WHERE action=&#x27;admin.showtimes.patch&#x27; AND detail LIKE ? LIMIT 1&quot;,
+        (f&quot;id={known[&#x27;id&#x27;]},%&quot;,)).fetchone()
+    # Reconcile a missing ID with a named screening in either import order.
+    existing = [] if known else db.execute(
+        &quot;SELECT id,external_id,movie_id,version FROM showtimes WHERE source=? AND cinema_id=? &quot;
+        &quot;AND auditorium_id=? AND starts_at=? AND external_id IS NOT NULL&quot;,
+        (source, cinema, hall, starts),
+    ).fetchall()
+    if existing:
+        if len(existing) != 1:
+            slot_conflict()
+        row = existing[0]
+        if row[&quot;movie_id&quot;] != movie or row[&quot;version&quot;] != version:
+            slot_conflict()
+        if external_id == fallback:
+            external_id = row[&quot;external_id&quot;]
+        elif row[&quot;external_id&quot;] == fallback:
+            db.execute(&quot;UPDATE showtimes SET external_id=? WHERE id=?&quot;, (external_id, row[&quot;id&quot;]))
+        elif row[&quot;external_id&quot;] != external_id:
+            slot_conflict()
+
+    extra = show.get(&quot;surcharge&quot;, 0)
+    _require(type(extra) is int and extra &gt;= 0, &quot;surcharge&quot;)
+    prices = show.get(&quot;prices&quot;)
+    unavailable = show.get(&quot;unavailable&quot;)
+    seat_status = show.get(&quot;seat_status&quot;, &quot;ok&quot;)
+    price_status = show.get(&quot;price_status&quot;, &quot;ok&quot;)
+    for status in (seat_status, price_status):
+        _require(status in (&quot;ok&quot;, &quot;unpublished&quot;, &quot;read_failed&quot;, &quot;stopped_same_host&quot;), &quot;status&quot;)
+    sid = known[&quot;id&quot;] if edited else _entity(
+        db, counts, &quot;showtimes&quot;, source, external_id, cinema_id=cinema,
+        auditorium_id=hall, movie_id=movie, starts_at=starts, version=version,
+        surcharge=extra, seat_status=seat_status, price_status=price_status)
+
+    if price_status == &quot;ok&quot;:
+        _require(isinstance(prices, dict) and prices, &quot;prices&quot;)
+        for name, amount in prices.items():
+            _text(name, &quot;prices&quot;)
+            _require(type(amount) is int and amount &gt; extra, &quot;prices&quot;)
+        if not db.execute(&quot;SELECT 1 FROM ticket_prices WHERE showtime_id=?&quot;, (sid,)).fetchone():
+            # The supplied prices already include the surcharge.
+            db.executemany(&quot;INSERT INTO ticket_prices(showtime_id,name,amount) VALUES (?,?,?)&quot;,
+                           ((sid, name, amount) for name, amount in prices.items()))
+            db.execute(&quot;UPDATE showtimes SET price_status=&#x27;ok&#x27;,surcharge=? WHERE id=?&quot;, (extra, sid))
+            counts[&quot;ticket_prices&quot;] += len(prices)
+    else:
+        _require(prices in (None, {}), &quot;prices&quot;)
+
+    if seat_status == &quot;ok&quot;:
+        if db.execute(&quot;SELECT 1 FROM seat_snapshots WHERE showtime_id=?&quot;, (sid,)).fetchone():
+            _blocked(unavailable, validate_layout(layout))
+            _timestamp(show[&quot;captured_at&quot;], &quot;captured_at&quot;)
+        else:
+            counts[&quot;showtime_seats&quot;] += create_snapshot(
+                db, sid, hall, show[&quot;captured_at&quot;], layout, unavailable)
+            counts[&quot;seat_snapshots&quot;] += 1
+            db.execute(&quot;UPDATE showtimes SET seat_status=&#x27;ok&#x27; WHERE id=?&quot;, (sid,))
+    else:
+        _require(unavailable in (None, []), &quot;unavailable&quot;)
+    return sid
+
+
+def import_catalog(db, now, payload):
+    &quot;&quot;&quot;Return inserted counts. Missing or rejected rows abort the caller&#x27;s transaction.&quot;&quot;&quot;
+    _require(isinstance(payload, dict) and payload.get(&quot;schema_version&quot;) == &quot;4.1&quot;, &quot;schema_version&quot;)
+    source = payload.get(&quot;source&quot;)
+    _require(source == &quot;simulated&quot;, &quot;source&quot;)
+    counts = dict(cinemas=0, auditoriums=0, movies=0, showtimes=0,
+                  ticket_prices=0, seat_snapshots=0, showtime_seats=0)
+    cinemas, halls, movies = {}, {}, {}
+    try:
+        for row in _records(payload, &quot;cinemas&quot;):
+            cinemas[row[&quot;id&quot;]] = _entity(db, counts, &quot;cinemas&quot;, source, row[&quot;id&quot;],
+                                         name=_text(row[&quot;name&quot;], &quot;cinemas.name&quot;))
+        for row in _records(payload, &quot;auditoriums&quot;):
+            cinema = cinemas[row[&quot;cinema_id&quot;]]
+            layout = row.get(&quot;layout&quot;, [])
+            if layout != []:
+                validate_layout(layout)
+            hall = _entity(db, counts, &quot;auditoriums&quot;, source, row[&quot;id&quot;],
+                           cinema_id=cinema, name=_text(row[&quot;name&quot;], &quot;auditoriums.name&quot;).strip(),
+                           layout=json.dumps(layout))
+            if layout:
+                db.execute(&quot;UPDATE auditoriums SET layout=? WHERE id=? AND layout=&#x27;[]&#x27;&quot;,
+                           (json.dumps(layout), hall))
+            halls[row[&quot;id&quot;]] = (hall, cinema, layout)
+        for row in _records(payload, &quot;movies&quot;):
+            duration = row.get(&quot;duration_minutes&quot;)
+            _require(duration is None or (type(duration) is int and 0 &lt; duration &lt;= 1000000),
+                     &quot;duration_minutes&quot;)
+            poster = row.get(&quot;poster&quot;, &quot;&quot;)
+            _require(poster == &quot;&quot; or re.fullmatch(
+                r&quot;assets/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:png|jpe?g|webp|svg)&quot;, poster, re.I | re.ASCII), &quot;poster&quot;)
+            rating, synopsis = row.get(&quot;rating&quot;, &quot;&quot;), row.get(&quot;synopsis&quot;, &quot;&quot;)
+            _require(isinstance(rating, str) and isinstance(synopsis, str), &quot;movies&quot;)
+            movies[row[&quot;id&quot;]] = _entity(
+                db, counts, &quot;movies&quot;, source, row[&quot;id&quot;], title=_text(row[&quot;title&quot;], &quot;title&quot;),
+                duration_minutes=duration, poster=poster, rating=rating, synopsis=synopsis)
+        seen = set()
+        imported, added = set(), set()
+        for show in _records(payload, &quot;showtimes&quot;):
+            total = counts[&quot;showtimes&quot;]
+            sid = _save_show(db, counts, show, source, cinemas, halls, movies, seen)
+            imported.add(sid)
+            if counts[&quot;showtimes&quot;] &gt; total:
+                added.add(sid)
+        # Check the effective schedule after reconciling IDs and retaining admin edits.
+        # Raising here rolls the entire batch back, including snapshots and prices.
+        for owners in occupied_starts(db, now).values():
+            if len(owners) &gt; 1 and owners &amp; imported:
+                slot_conflict()
+        # Only new rows claim hours. Overlaps already in an older database must not
+        # stop a reimport that leaves them untouched.
+        require_free_hall(db, now, added)
+    except (KeyError, TypeError, OverflowError, UnicodeError, sqlite3.IntegrityError) as exc:
+        reject_trigger(exc)
+        fail(400, &quot;invalid_catalog&quot;, &quot;目錄資料缺漏、格式錯誤或關聯不一致&quot;)
+    return counts
+</code></pre><footer><a href="#top">回本頁開頭</a><a href="../../index.html">回上台入口</a></footer></article></main></body></html>

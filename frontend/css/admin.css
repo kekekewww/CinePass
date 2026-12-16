@@ -1,0 +1,61 @@
+/* 管理後台專用樣式。配色一律取自 tokens.css；不使用單邊裝飾線、單側陰影或色條。
+ * 共用元件（.btn、.msg、.tbl-wrap、.sim-badge、dialog.sheet 等）見 base.css。 */
+
+.adm-title { font-size: 20px; margin: 0 0 6px; }
+.adm-gap-top { margin-top: 12px; }
+.adm-gap-bottom { margin-bottom: 12px; }
+
+/* 頂部列：小螢幕換行，不溢出 */
+.adm-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 16px; background: var(--surface); min-width: 0; }
+.adm-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
+.adm-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--gold); font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .adm-nav a:hover { text-decoration: underline; } }
+.adm-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+
+.adm-wrap { max-width: 1120px; margin: 0 auto; padding: 16px; min-width: 0; }
+.adm-card { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.adm-auth { max-width: 420px; margin: 24px auto; }
+.adm-narrow { max-width: 520px; }
+
+/* 分頁列：可換行，方向鍵由 JS 處理 */
+.adm-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; }
+.adm-tab { min-height: 44px; padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-weight: 700; transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 140ms var(--ease); }
+.adm-tab:active { transform: scale(.97); }
+@media (hover: hover) { .adm-tab:hover { border-color: var(--gold); } }
+.adm-tab[aria-selected="true"] { background: var(--gold); color: var(--gold-fg); border-color: var(--gold); }
+
+.adm-panel { min-width: 0; animation: adm-in 200ms var(--ease) both; }
+@keyframes adm-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.adm-panel h2 { margin: 0 0 6px; font-size: 20px; }
+.adm-panel h3 { margin: 0 0 8px; font-size: 16px; }
+.adm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+
+/* 總覽卡片 */
+.adm-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; min-width: 0; }
+.adm-stat { min-width: 0; }
+.adm-stat dt { font-size: 13px; color: var(--muted); }
+.adm-stat dd { margin: 4px 0 0; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.adm-plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+
+/* 工具列、分頁列 */
+.adm-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 12px 0; min-width: 0; }
+.adm-toolbar .field { margin: 0; min-width: 0; }
+.adm-toolbar .input { width: auto; min-width: 200px; max-width: 100%; }
+.adm-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; font-size: 14px; color: var(--muted); }
+
+/* 列操作按鈕 */
+.adm-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.adm-muted { color: var(--muted); }
+
+/* 對話框內容 */
+.adm-sheet h2 { margin: 0 0 12px; font-size: 18px; }
+.adm-sheet-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.adm-kv { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 6px 12px; margin: 0 0 12px; font-size: 14px; }
+.adm-kv dt { color: var(--muted); }
+.adm-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+/* 雜湊值等長字串 */
+.adm-code { display: block; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); font-size: 13px; overflow-wrap: anywhere; word-break: break-all; }
+
+/* 重置區：四邊一致的警示框線 */
+.adm-danger { border-color: var(--danger); }

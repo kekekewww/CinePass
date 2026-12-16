@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CinePass 管理後台（模擬）</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+
+<header class="adm-top">
+  <div class="adm-brand">
+    <span>CinePass 管理後台</span>
+    <span class="sim-badge">模擬</span>
+  </div>
+  <nav class="adm-nav" aria-label="全站導覽">
+    <a href="/">回購票頁</a>
+  </nav>
+  <div class="adm-who" id="who" hidden>
+    <span id="who-name"></span>
+    <button type="button" class="btn btn-sm btn-ghost" id="logout-btn">登出</button>
+  </div>
+</header>
+
+<main id="main" class="adm-wrap" tabindex="-1">
+
+  <p class="note" id="boot" role="status">正在確認登入狀態…</p>
+
+  <!-- 登入 -->
+  <section id="auth-view" class="adm-card adm-auth" aria-labelledby="auth-title" hidden>
+    <h1 id="auth-title" class="adm-title">管理員登入</h1>
+    <p class="note">本機模擬環境，僅供管理員使用。所有付款與票券皆為模擬。</p>
+    <p class="msg" id="auth-msg" role="alert" hidden></p>
+    <form id="login-form">
+      <label class="field">
+        <span>帳號</span>
+        <input class="input" id="login-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32">
+      </label>
+      <label class="field">
+        <span>密碼</span>
+        <input class="input" id="login-pass" name="password" type="password" autocomplete="current-password" required maxlength="128">
+      </label>
+      <button type="submit" class="btn btn-primary btn-block" id="login-btn">登入</button>
+    </form>
+  </section>
+
+  <!-- 管理主畫面 -->
+  <section id="app-view" hidden>
+    <div class="adm-tabs" role="tablist" aria-label="管理功能" id="tabs">
+      <button type="button" class="adm-tab" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" tabindex="0">總覽</button>
+      <button type="button" class="adm-tab" role="tab" id="tab-records" aria-controls="panel-records" aria-selected="false" tabindex="-1">資料紀錄</button>
+      <button type="button" class="adm-tab" role="tab" id="tab-manage" aria-controls="panel-manage" aria-selected="false" tabindex="-1">資料管理</button>
+      <button type="button" class="adm-tab" role="tab" id="tab-redeem" aria-controls="panel-redeem" aria-selected="false" tabindex="-1">票券核銷</button>
+      <button type="button" class="adm-tab" role="tab" id="tab-ops" aria-controls="panel-ops" aria-selected="false" tabindex="-1">匯入／重置</button>
+    </div>
+
+    <!-- a. 總覽 -->
+    <section class="adm-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0">
+      <div class="adm-head">
+        <h2>總覽</h2>
+        <button type="button" class="btn btn-sm" id="stats-refresh">立即更新</button>
+      </div>
+      <p class="note"><span class="sim-badge">模擬</span> 所有付款皆為模擬，營收僅計已付款訂單。頁面可見時每 5 秒自動更新，切離此分頁即停止。</p>
+      <p class="msg" id="stats-msg" role="status" hidden></p>
+      <dl class="adm-stats" id="stats-cards"></dl>
+      <div class="adm-card adm-gap-top" id="pending-conflicts"></div>
+      <div class="adm-card adm-gap-top">
+        <h3>訂單狀態</h3>
+        <ul class="adm-plain" id="status-list"></ul>
+      </div>
+    </section>
+
+    <!-- b. 資料紀錄 -->
+    <section class="adm-panel" role="tabpanel" id="panel-records" aria-labelledby="tab-records" tabindex="0" hidden>
+      <h2>資料紀錄</h2>
+      <p class="note">唯讀檢視安全欄位，密碼雜湊與票碼不會出現在此。付款與票券資料為模擬。</p>
+      <div class="adm-toolbar">
+        <label class="field">
+          <span>資料表</span>
+          <select class="input" id="rec-table"></select>
+        </label>
+      </div>
+      <p class="msg" id="rec-msg" role="status" hidden></p>
+      <div class="adm-pager">
+        <button type="button" class="btn btn-sm" id="rec-prev">上一頁</button>
+        <span id="rec-count" aria-live="polite"></span>
+        <button type="button" class="btn btn-sm" id="rec-next">下一頁</button>
+      </div>
+      <div id="rec-wrap"></div>
+    </section>
+
+    <!-- c. 資料管理 -->
+    <section class="adm-panel" role="tabpanel" id="panel-manage" aria-labelledby="tab-manage" tabindex="0" hidden>
+      <h2>資料管理</h2>
+      <p class="note">「停用（軟刪除）」只會把 active 設為 0，資料保留。票價調整只套用新訂單，既有訂單票價為快照、不變（模擬）。影廳僅供檢視，會員只能切換啟用狀態。</p>
+      <div class="adm-toolbar">
+        <label class="field">
+          <span>資料表</span>
+          <select class="input" id="man-table"></select>
+        </label>
+        <button type="button" class="btn btn-primary" id="man-add">新增</button>
+      </div>
+      <p class="msg" id="man-msg" role="status" aria-live="polite" hidden></p>
+      <div class="adm-pager">
+        <button type="button" class="btn btn-sm" id="man-prev">上一頁</button>
+        <span id="man-count" aria-live="polite"></span>
+        <button type="button" class="btn btn-sm" id="man-next">下一頁</button>
+      </div>
+      <div id="man-wrap"></div>
+    </section>
+
+    <!-- d. 票券核銷 -->
+    <section class="adm-panel" role="tabpanel" id="panel-redeem" aria-labelledby="tab-redeem" tabindex="0" hidden>
+      <h2>票券核銷</h2>
+      <p class="note"><span class="sim-badge">模擬</span> 模擬票券，現場掃碼等同貼上票碼。一座一票，二次核銷會回傳衝突。</p>
+      <form id="redeem-form" class="adm-narrow">
+        <label class="field">
+          <span>票碼</span>
+          <input class="input mono" id="redeem-token" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        </label>
+        <button type="submit" class="btn btn-primary" id="redeem-btn">核銷</button>
+      </form>
+      <p class="msg" id="redeem-result" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <!-- e. 匯入／重置 -->
+    <section class="adm-panel" role="tabpanel" id="panel-ops" aria-labelledby="tab-ops" tabindex="0" hidden>
+      <h2>匯入／重置</h2>
+
+      <div class="adm-card adm-gap-bottom">
+        <h3>匯入離線目錄</h3>
+        <p class="note"><span class="sim-badge">模擬</span> 從固定的 data/catalog.json 增補，不接受檔案路徑。既有快照、交易及已改票價保留。</p>
+        <button type="button" class="btn" id="import-btn">匯入離線目錄</button>
+        <p class="msg" id="import-msg" role="status" aria-live="polite" hidden></p>
+        <div id="import-result" hidden></div>
+      </div>
+
+      <div class="adm-card adm-danger">
+        <h3>重置展示庫</h3>
+        <p class="note"><strong>此操作不可復原。</strong>會清空訂單、票券、付款與目錄後重新匯入，保留帳戶、稽核及匯入紀錄。僅限 CINEPASS_DEMO=1 的獨立展示庫；彩排庫不可使用。</p>
+        <label class="field">
+          <span>請輸入 RESET DEMO 以確認</span>
+          <input class="input mono" id="reset-input" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </label>
+        <button type="button" class="btn btn-danger" id="reset-btn" disabled>重置展示庫</button>
+        <p class="msg" id="reset-msg" role="status" aria-live="polite" hidden></p>
+      </div>
+    </section>
+  </section>
+</main>
+
+<!-- 新增／編輯對話框（內容由 admin.js 產生） -->
+<dialog class="sheet adm-sheet" id="sheet" aria-labelledby="sheet-title">
+  <h2 id="sheet-title"></h2>
+  <div id="sheet-body"></div>
+</dialog>
+
+<script src="/js/util.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

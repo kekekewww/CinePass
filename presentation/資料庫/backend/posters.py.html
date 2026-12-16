@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><link rel="stylesheet" href="../../style.css"><title>backend/posters.py ｜ CinePass</title></head><body><main><nav><a class="logo" href="../../index.html">CinePass <small>V4.1　回上台入口</small></a><div class="links"><a href="../../index.html#db">資料庫</a><a href="../../index.html#web">網站試用</a></div></nav><article class="sheet" id="top"><h1>backend/posters.py</h1><div class="box src"><span class="stamp">Trial1445</span>以下示例以試包內層的完整 CinePass 目錄為準。此頁僅供查閱。　<a href="../原文/CinePass/backend/posters.py" download>取用原檔 ↓</a></div><pre><code>&quot;&quot;&quot;Only these bundled assets may be published, regardless of stored metadata.&quot;&quot;&quot;
+import os
+from pathlib import Path
+
+DATA_DIR = Path(__file__).absolute().parent.parent / &quot;data&quot;
+POSTERS = (&quot;assets/sim-light.svg&quot;, &quot;assets/sim-tide.svg&quot;)
+
+
+def poster_file(value):
+    if value not in POSTERS:
+        return None
+    path = DATA_DIR / value
+    try:
+        if path.resolve(strict=True) == path and path.is_file() and os.access(path, os.R_OK):
+            return path
+    except (OSError, RuntimeError):
+        # An absent or inaccessible file (including a link loop) is not public.
+        return None
+    return None
+</code></pre><footer><a href="#top">回本頁開頭</a><a href="../../index.html">回上台入口</a></footer></article></main></body></html>

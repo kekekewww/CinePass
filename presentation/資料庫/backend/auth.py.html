@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><link rel="stylesheet" href="../../style.css"><title>backend/auth.py ｜ CinePass</title></head><body><main><nav><a class="logo" href="../../index.html">CinePass <small>V4.1　回上台入口</small></a><div class="links"><a href="../../index.html#db">資料庫</a><a href="../../index.html#web">網站試用</a></div></nav><article class="sheet" id="top"><h1>backend/auth.py</h1><div class="box src"><span class="stamp">Trial1445</span>以下示例以試包內層的完整 CinePass 目錄為準。此頁僅供查閱。　<a href="../原文/CinePass/backend/auth.py" download>取用原檔 ↓</a></div><pre><code>import re
+import secrets
+
+import click
+from flask.cli import with_appcontext
+from flask import Blueprint, jsonify, request
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from .core import COOKIE, Problem, audit, body, digest, fail, require_user, session_digest, transaction
+
+bp = Blueprint(&quot;auth&quot;, __name__, url_prefix=&quot;/api/auth&quot;)
+LIFETIME = 12 * 3600
+
+
+def _session_tag(session_id):
+    # Separate the public page marker from both the cookie and its database lookup key.
+    return digest(&quot;cinepass:session-tag:v1:&quot; + session_id)
+
+
+def _credentials(username, password):
+    if not isinstance(username, str) or not re.fullmatch(r&quot;[A-Za-z0-9_.-]{3,32}&quot;, username):
+        fail(400, &quot;invalid_username&quot;, &quot;帳號限 3 到 32 個英數字、底線、點及連字號&quot;)
+    if not isinstance(password, str) or not 8 &lt;= len(password) &lt;= 128:
+        fail(400, &quot;invalid_password&quot;, &quot;密碼長度須為 8 到 128 字&quot;)
+
+
+def _create(db, now, username, encoded, role):
+    row = db.execute(
+        &quot;&quot;&quot;INSERT INTO users(username,password_hash,role,created_at) VALUES(?,?,?,?)
+           ON CONFLICT(username) DO NOTHING&quot;&quot;&quot;, (username, encoded, role, now))
+    if not row.rowcount:
+        fail(409, &quot;username_taken&quot;, &quot;帳號已存在&quot;)
+    audit(db, now, row.lastrowid, &quot;auth.create&quot;, role)
+    return dict(id=row.lastrowid, username=username, role=role)
+
+
+@click.command(&quot;create-admin&quot;)
+@click.argument(&quot;username&quot;)
+@click.password_option()
+@with_appcontext
+def create_admin(username, password):
+    &quot;&quot;&quot;Create a new administrator on this database, without promoting an existing member.&quot;&quot;&quot;
+    try:
+        _credentials(username, password)
+        encoded = generate_password_hash(password)
+        with transaction() as (db, now):
+            _create(db, now, username, encoded, &quot;admin&quot;)
+    except Problem as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(&quot;管理員已建立&quot;)
+
+
+@bp.post(&quot;/register&quot;)
+@bp.post(&quot;/login&quot;)
+def authenticate():
+    data = body()
+    if set(data) != {&quot;username&quot;, &quot;password&quot;}:
+        fail(400, &quot;invalid_credentials&quot;, &quot;僅接受帳號及密碼&quot;)
+    username, password = data[&quot;username&quot;], data[&quot;password&quot;]
+    _credentials(username, password)
+    register = request.path.endswith(&quot;/register&quot;)
+    if register:
+        encoded = generate_password_hash(password)
+    else:
+        # Do the expensive password check outside the reservation lock.
+        with transaction() as (db, _):
+            row = db.execute(&quot;SELECT id,password_hash FROM users WHERE username=?&quot;, (username,)).fetchone()
+        if not row or not check_password_hash(row[&quot;password_hash&quot;], password):
+            fail(401, &quot;login_failed&quot;, &quot;帳號或密碼錯誤&quot;)
+    with transaction() as (db, now):
+        if register:
+            user = _create(db, now, username, encoded, &quot;member&quot;)
+        else:
+            active = db.execute(
+                &quot;SELECT id,username,role FROM users WHERE id=? AND active=1 AND password_hash=?&quot;,
+                (row[&quot;id&quot;], row[&quot;password_hash&quot;])).fetchone()
+            if not active:
+                fail(401, &quot;login_failed&quot;, &quot;此帳號無法登入&quot;)
+            user = dict(active)
+        db.execute(&quot;DELETE FROM sessions WHERE digest=? OR expires_at&lt;=?&quot;, (session_digest(), now))
+        token = secrets.token_urlsafe(32)
+        session_id = digest(token)
+        db.execute(&quot;INSERT INTO sessions(digest,user_id,expires_at) VALUES(?,?,?)&quot;,
+                   (session_id, user[&quot;id&quot;], now + LIFETIME))
+        audit(db, now, user[&quot;id&quot;], &quot;auth.login&quot;, &quot;&quot;)
+    response = jsonify(user=user, session_tag=_session_tag(session_id))
+    response.set_cookie(COOKIE, token, max_age=LIFETIME, httponly=True, samesite=&quot;Strict&quot;)
+    return response, 201 if register else 200
+
+
+@bp.get(&quot;/me&quot;)
+def me():
+    with transaction() as (db, _):
+        return {&quot;user&quot;: dict(require_user(db)), &quot;session_tag&quot;: _session_tag(session_digest())}
+
+
+@bp.post(&quot;/logout&quot;)
+def logout():
+    tag = body().get(&quot;session_tag&quot;)
+    with transaction() as (db, now):
+        user = require_user(db)
+        if not isinstance(tag, str) or not tag:
+            fail(400, &quot;session_tag_required&quot;, &quot;請提供此頁登入時的會話標記&quot;)
+        session_id = session_digest()
+        if not tag.isascii() or not secrets.compare_digest(tag, _session_tag(session_id)):
+            fail(409, &quot;session_changed&quot;, &quot;登入狀態已變更，請確認目前的帳號再操作&quot;)
+        db.execute(&quot;DELETE FROM sessions WHERE digest=?&quot;, (session_id,))
+        audit(db, now, user[&quot;id&quot;], &quot;auth.logout&quot;, &quot;&quot;)
+    # A late cookie deletion would also clear a newer login in the same browser.
+    return {&quot;ok&quot;: True}
+</code></pre><footer><a href="#top">回本頁開頭</a><a href="../../index.html">回上台入口</a></footer></article></main></body></html>

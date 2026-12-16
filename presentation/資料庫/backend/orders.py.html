@@ -1,0 +1,269 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><link rel="stylesheet" href="../../style.css"><title>backend/orders.py ｜ CinePass</title></head><body><main><nav><a class="logo" href="../../index.html">CinePass <small>V4.1　回上台入口</small></a><div class="links"><a href="../../index.html#db">資料庫</a><a href="../../index.html#web">網站試用</a></div></nav><article class="sheet" id="top"><h1>backend/orders.py</h1><div class="box src"><span class="stamp">Trial1445</span>以下示例以試包內層的完整 CinePass 目錄為準。此頁僅供查閱。　<a href="../原文/CinePass/backend/orders.py" download>取用原檔 ↓</a></div><pre><code>&quot;&quot;&quot;Member orders and simulated ticketing. All transitions run under BEGIN IMMEDIATE.&quot;&quot;&quot;
+
+from base64 import b64encode
+from datetime import datetime
+from io import BytesIO
+from secrets import token_urlsafe
+
+import qrcode
+from flask import Blueprint
+from qrcode.image.svg import SvgPathFillImage
+
+from .core import audit, body, fail, iso, require_unique_show, require_user, transaction
+
+bp = Blueprint(&quot;orders&quot;, __name__)
+
+
+def _release(db, now, order_id, status):
+    # Close the order first. The schema only frees seats of a closed order.
+    db.execute(
+        &quot;UPDATE orders SET status=?, updated_at=? WHERE id=? AND status=&#x27;held&#x27;&quot;,
+        (status, now, order_id),
+    )
+    db.execute(
+        &quot;&quot;&quot;UPDATE showtime_seats SET status=&#x27;available&#x27;, order_id=NULL
+           WHERE order_id=? AND status=&#x27;held&#x27;&quot;&quot;&quot;, (order_id,)
+    )
+
+
+def expire(db, now):
+    overdue = db.execute(
+        &quot;SELECT id FROM orders WHERE status=&#x27;held&#x27; AND expires_at&lt;=?&quot;, (now,)
+    ).fetchall()
+    for row in overdue:
+        _release(db, now, row[&quot;id&quot;], &quot;expired&quot;)
+        audit(db, now, None, &quot;order.expired&quot;, f&quot;order={row[&#x27;id&#x27;]}&quot;)
+    return len(overdue)
+
+
+def _valid_id(value):
+    return type(value) is int and 0 &lt; value &lt; 2**63
+
+
+def _owned_order(db, user_id, order_id):
+    order = db.execute(
+        &quot;SELECT * FROM orders WHERE id=?&quot;, (order_id,)
+    ).fetchone() if _valid_id(order_id) else None
+    if not order:
+        fail(404, &quot;order_not_found&quot;, &quot;查無此訂單&quot;)
+    if order[&quot;user_id&quot;] != user_id:
+        fail(403, &quot;forbidden&quot;, &quot;僅限本人存取訂單&quot;)
+    return order
+
+
+def _details(db, order_id):
+    order = dict(db.execute(
+        &quot;&quot;&quot;SELECT o.id, o.status, o.total, o.created_at, o.expires_at, o.updated_at,
+                  o.showtime_id, m.title, s.starts_at, c.name cinema, a.name auditorium
+           FROM orders o JOIN showtimes s ON s.id=o.showtime_id
+           JOIN movies m ON m.id=s.movie_id
+           JOIN auditoriums a ON a.id=s.auditorium_id
+           JOIN cinemas c ON c.id=a.cinema_id WHERE o.id=?&quot;&quot;&quot;, (order_id,)
+    ).fetchone())
+    for key in (&quot;created_at&quot;, &quot;expires_at&quot;, &quot;updated_at&quot;):
+        order[key] = iso(order[key])
+    order[&quot;items&quot;] = []
+    for row in db.execute(
+        &quot;&quot;&quot;SELECT i.seat_id, s.label, i.price_id, i.price_name, i.unit_price,
+                  t.id, t.token, t.issued_at, t.redeemed_at
+           FROM order_items i JOIN seats s ON s.id=i.seat_id
+           LEFT JOIN tickets t ON t.item_id=i.id WHERE i.order_id=? ORDER BY i.id&quot;&quot;&quot;,
+        (order_id,),
+    ):
+        item = {k: row[k] for k in (&quot;seat_id&quot;, &quot;label&quot;, &quot;price_id&quot;, &quot;price_name&quot;, &quot;unit_price&quot;)}
+        item[&quot;ticket&quot;] = None
+        if row[&quot;id&quot;] is not None:
+            redeemed = row[&quot;redeemed_at&quot;]
+            item[&quot;ticket&quot;] = {
+                &quot;id&quot;: row[&quot;id&quot;], &quot;token&quot;: row[&quot;token&quot;], &quot;issued_at&quot;: iso(row[&quot;issued_at&quot;]),
+                &quot;redeemed_at&quot;: iso(redeemed) if redeemed is not None else None,
+            }
+        order[&quot;items&quot;].append(item)
+    return order
+
+
+def _response(order, now):
+    # Rendering QR codes should not block other members from buying seats.
+    for item in order[&quot;items&quot;]:
+        ticket = item[&quot;ticket&quot;]
+        if ticket:
+            image = qrcode.make(ticket[&quot;token&quot;], image_factory=SvgPathFillImage)
+            output = BytesIO()
+            image.save(output)
+            ticket[&quot;qr&quot;] = &quot;data:image/svg+xml;base64,&quot; + b64encode(output.getvalue()).decode(&quot;ascii&quot;)
+    return {&quot;order&quot;: order, &quot;server_time&quot;: iso(now)}
+
+
+@bp.get(&quot;/api/orders&quot;)
+def history():
+    with transaction() as (db, now):
+        user = require_user(db)
+        expire(db, now)
+        ids = db.execute(
+            &quot;SELECT id FROM orders WHERE user_id=? ORDER BY id DESC&quot;, (user[&quot;id&quot;],)
+        )
+        return {&quot;orders&quot;: [_details(db, row[&quot;id&quot;]) for row in ids], &quot;server_time&quot;: iso(now)}
+
+
+@bp.get(&quot;/api/orders/&lt;int:order_id&gt;&quot;)
+def detail(order_id):
+    with transaction() as (db, now):
+        user = require_user(db)
+        _owned_order(db, user[&quot;id&quot;], order_id)
+        expire(db, now)
+        order = _details(db, order_id)
+    return _response(order, now)
+
+
+def _quote(db, now, show_id, items):
+    if not _valid_id(show_id) or not isinstance(items, list) or not items:
+        fail(400, &quot;invalid_order&quot;, &quot;請指定場次及至少一個座位&quot;)
+    show = db.execute(
+        &quot;&quot;&quot;SELECT s.starts_at FROM showtimes s JOIN movies m ON m.id=s.movie_id
+           JOIN auditoriums a ON a.id=s.auditorium_id JOIN cinemas c ON c.id=a.cinema_id
+           WHERE s.id=? AND s.active=1 AND m.active=1 AND a.active=1 AND c.active=1&quot;&quot;&quot;,
+        (show_id,),
+    ).fetchone()
+    if not show or datetime.fromisoformat(show[&quot;starts_at&quot;]).timestamp() &lt;= now:
+        fail(409, &quot;showtime_closed&quot;, &quot;此場次已停止售票&quot;)
+    require_unique_show(db, now, show_id)
+    prices = {r[&quot;id&quot;]: r for r in db.execute(
+        &quot;SELECT id, name, amount FROM ticket_prices WHERE showtime_id=? AND active=1&quot;, (show_id,)
+    )}
+    selected = {}
+    for item in items:
+        if not isinstance(item, dict) or not all(_valid_id(item.get(k)) for k in (&quot;seat_id&quot;, &quot;price_id&quot;)):
+            fail(400, &quot;invalid_item&quot;, &quot;請指定座位及票種&quot;)
+        seat_id = item[&quot;seat_id&quot;]
+        if seat_id in selected:
+            fail(400, &quot;duplicate_seat&quot;, &quot;座位不可重複&quot;)
+        price = prices.get(item[&quot;price_id&quot;])
+        if price is None:
+            fail(409, &quot;price_unavailable&quot;, &quot;此場次無法使用指定票種&quot;)
+        selected[seat_id] = price
+    return selected
+
+
+@bp.post(&quot;/api/orders&quot;)
+def reserve():
+    with transaction() as (db, now):
+        user = require_user(db)
+        data = body()
+        show_id = data.get(&quot;showtime_id&quot;)
+        selected = _quote(db, now, show_id, data.get(&quot;items&quot;))
+        expire(db, now)
+        total = sum(price[&quot;amount&quot;] for price in selected.values())
+        order_id = db.execute(
+            &quot;&quot;&quot;INSERT INTO orders(user_id, showtime_id, status, total, created_at, expires_at, updated_at)
+               VALUES(?, ?, &#x27;held&#x27;, ?, ?, ?, ?)&quot;&quot;&quot;,
+            (user[&quot;id&quot;], show_id, total, now, now + 300, now),
+        ).lastrowid
+        for seat_id, price in selected.items():
+            held = db.execute(
+                &quot;&quot;&quot;UPDATE showtime_seats SET status=&#x27;held&#x27;, order_id=?
+                   WHERE showtime_id=? AND seat_id=? AND status=&#x27;available&#x27; AND order_id IS NULL&quot;&quot;&quot;,
+                (order_id, show_id, seat_id),
+            )
+            if held.rowcount != 1:
+                fail(409, &quot;seat_unavailable&quot;, &quot;所選座位無法全部保留，請重新選位&quot;)
+            db.execute(
+                &quot;&quot;&quot;INSERT INTO order_items(order_id, seat_id, price_id, unit_price, price_name)
+                   VALUES(?, ?, ?, ?, ?)&quot;&quot;&quot;,
+                (order_id, seat_id, price[&quot;id&quot;], price[&quot;amount&quot;], price[&quot;name&quot;]),
+            )
+        audit(db, now, user[&quot;id&quot;], &quot;order.held&quot;, f&quot;order={order_id}&quot;)
+        return _response(_details(db, order_id), now), 201
+
+
+def _pay(db, now, order, success):
+    order_id = order[&quot;id&quot;]
+    if success:
+        require_unique_show(db, now, order[&quot;showtime_id&quot;])
+    db.execute(
+        &quot;INSERT INTO payments(order_id, amount, status, created_at) VALUES(?, ?, ?, ?)&quot;,
+        (order_id, order[&quot;total&quot;], &quot;success&quot; if success else &quot;failed&quot;, now),
+    )
+    if success:
+        # The schema checks payment, total and held seats here, then sells and issues.
+        # A seat left unsold is caught by the row count below and rolls back.
+        db.execute(&quot;UPDATE orders SET status=&#x27;paid&#x27;, updated_at=? WHERE id=?&quot;, (now, order_id))
+        items = db.execute(
+            &quot;SELECT id, seat_id FROM order_items WHERE order_id=?&quot;, (order_id,)
+        ).fetchall()
+        for item in items:
+            sold = db.execute(
+                &quot;&quot;&quot;UPDATE showtime_seats SET status=&#x27;sold&#x27;
+                   WHERE showtime_id=? AND seat_id=? AND order_id=? AND status=&#x27;held&#x27;&quot;&quot;&quot;,
+                (order[&quot;showtime_id&quot;], item[&quot;seat_id&quot;], order_id),
+            )
+            if sold.rowcount != 1:
+                fail(409, &quot;seat_unavailable&quot;, &quot;座位保留已失效&quot;)
+            db.execute(
+                &quot;INSERT INTO tickets(item_id, token, issued_at) VALUES(?, ?, ?)&quot;,
+                (item[&quot;id&quot;], token_urlsafe(24), now),
+            )
+    else:
+        _release(db, now, order_id, &quot;failed&quot;)
+
+
+def _transition(order_id, *, cancel):
+    with transaction() as (db, now):
+        user = require_user(db)
+        expire(db, now)
+        order = _owned_order(db, user[&quot;id&quot;], order_id)
+        if cancel:
+            target = &quot;cancelled&quot;
+        else:
+            success = body().get(&quot;success&quot;)
+            if type(success) is not bool:
+                fail(400, &quot;invalid_payment&quot;, &quot;模擬付款結果須為布林值&quot;)
+            target = &quot;paid&quot; if success else &quot;failed&quot;
+
+        if order[&quot;status&quot;] == &quot;held&quot;:
+            if cancel:
+                _release(db, now, order_id, target)
+            else:
+                _pay(db, now, order, success)
+            audit(db, now, user[&quot;id&quot;], f&quot;order.{target}&quot;, f&quot;order={order_id}&quot;)
+        elif order[&quot;status&quot;] not in (target, &quot;expired&quot;):
+            fail(409, &quot;order_conflict&quot;, &quot;訂單狀態已變更，無法執行此操作&quot;)
+        result = _details(db, order_id)
+    # A late request must commit the expiry and release before reporting 409.
+    if result[&quot;status&quot;] == &quot;expired&quot;:
+        fail(409, &quot;order_expired&quot;, &quot;訂單已逾期，請重新選位&quot;)
+    return _response(result, now)
+
+
+@bp.post(&quot;/api/orders/&lt;int:order_id&gt;/pay&quot;)
+def pay(order_id):
+    return _transition(order_id, cancel=False)
+
+
+@bp.post(&quot;/api/orders/&lt;int:order_id&gt;/cancel&quot;)
+def cancel_order(order_id):
+    return _transition(order_id, cancel=True)
+
+
+@bp.post(&quot;/api/tickets/redeem&quot;)
+def redeem():
+    with transaction() as (db, now):
+        admin = require_user(db, admin=True)
+        token = body().get(&quot;token&quot;)
+        if not isinstance(token, str) or not token or not token.isascii():
+            fail(400, &quot;invalid_token&quot;, &quot;請提供電子票代碼&quot;)
+        ticket = db.execute(
+            &quot;&quot;&quot;SELECT t.id FROM tickets t JOIN order_items i ON i.id=t.item_id
+               JOIN orders o ON o.id=i.order_id WHERE t.token=? AND o.status=&#x27;paid&#x27;&quot;&quot;&quot;,
+            (token,),
+        ).fetchone()
+        if not ticket:
+            fail(404, &quot;ticket_not_found&quot;, &quot;查無有效票券&quot;)
+        redeemed = db.execute(
+            &quot;UPDATE tickets SET redeemed_at=?, redeemed_by=? WHERE id=? AND redeemed_at IS NULL&quot;,
+            (now, admin[&quot;id&quot;], ticket[&quot;id&quot;]),
+        )
+        if redeemed.rowcount != 1:
+            fail(409, &quot;already_redeemed&quot;, &quot;此票已核銷&quot;)
+        audit(db, now, admin[&quot;id&quot;], &quot;ticket.redeemed&quot;, f&quot;ticket={ticket[&#x27;id&#x27;]}&quot;)
+        return {&quot;ticket&quot;: {&quot;id&quot;: ticket[&quot;id&quot;], &quot;redeemed_at&quot;: iso(now)}}
+</code></pre><footer><a href="#top">回本頁開頭</a><a href="../../index.html">回上台入口</a></footer></article></main></body></html>

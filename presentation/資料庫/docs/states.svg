@@ -1,0 +1,61 @@
+<svg width="224pt" height="255pt"
+ viewBox="0.00 0.00 224.00 255.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 237)">
+<title>G</title>
+<polygon fill="white" stroke="none" points="-18,18 -18,-237 206.29,-237 206.29,18 -18,18"/>
+<!-- held -->
+<g id="node1" class="node">
+<title>held</title>
+<path fill="#ffe4a2" stroke="#8ababf" d="M42,-127C42,-127 12,-127 12,-127 6,-127 0,-121 0,-115 0,-115 0,-103 0,-103 0,-97 6,-91 12,-91 12,-91 42,-91 42,-91 48,-91 54,-97 54,-103 54,-103 54,-115 54,-115 54,-121 48,-127 42,-127"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-102.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">held</text>
+</g>
+<!-- paid -->
+<g id="node2" class="node">
+<title>paid</title>
+<path fill="#73e6ce" stroke="#8ababf" d="M160.64,-219C160.64,-219 130.64,-219 130.64,-219 124.64,-219 118.64,-213 118.64,-207 118.64,-207 118.64,-195 118.64,-195 118.64,-189 124.64,-183 130.64,-183 130.64,-183 160.64,-183 160.64,-183 166.64,-183 172.64,-189 172.64,-195 172.64,-195 172.64,-207 172.64,-207 172.64,-213 166.64,-219 160.64,-219"/>
+<text xml:space="preserve" text-anchor="middle" x="145.64" y="-194.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">paid</text>
+</g>
+<!-- held&#45;&gt;paid -->
+<g id="edge1" class="edge">
+<title>held&#45;&gt;paid</title>
+<path fill="none" stroke="#56788c" d="M49.35,-127.29C64.19,-139.85 84.55,-156.75 103,-171 105.78,-173.14 108.69,-175.34 111.62,-177.52"/>
+<polygon fill="#56788c" stroke="#56788c" points="110.14,-179.47 117.24,-181.64 113.05,-175.53 110.14,-179.47"/>
+</g>
+<!-- failed -->
+<g id="node3" class="node">
+<title>failed</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M162.79,-158C162.79,-158 128.5,-158 128.5,-158 122.5,-158 116.5,-152 116.5,-146 116.5,-146 116.5,-134 116.5,-134 116.5,-128 122.5,-122 128.5,-122 128.5,-122 162.79,-122 162.79,-122 168.79,-122 174.79,-128 174.79,-134 174.79,-134 174.79,-146 174.79,-146 174.79,-152 168.79,-158 162.79,-158"/>
+<text xml:space="preserve" text-anchor="middle" x="145.64" y="-133.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">failed</text>
+</g>
+<!-- held&#45;&gt;failed -->
+<g id="edge2" class="edge">
+<title>held&#45;&gt;failed</title>
+<path fill="none" stroke="#56788c" d="M54.47,-116.03C70.44,-120.28 91.01,-125.75 108.47,-130.39"/>
+<polygon fill="#56788c" stroke="#56788c" points="107.39,-132.63 114.78,-132.06 108.64,-127.9 107.39,-132.63"/>
+</g>
+<!-- cancelled -->
+<g id="node4" class="node">
+<title>cancelled</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M176.29,-97C176.29,-97 115,-97 115,-97 109,-97 103,-91 103,-85 103,-85 103,-73 103,-73 103,-67 109,-61 115,-61 115,-61 176.29,-61 176.29,-61 182.29,-61 188.29,-67 188.29,-73 188.29,-73 188.29,-85 188.29,-85 188.29,-91 182.29,-97 176.29,-97"/>
+<text xml:space="preserve" text-anchor="middle" x="145.64" y="-72.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">cancelled</text>
+</g>
+<!-- held&#45;&gt;cancelled -->
+<g id="edge3" class="edge">
+<title>held&#45;&gt;cancelled</title>
+<path fill="none" stroke="#56788c" d="M54.47,-102.19C66.38,-99.13 80.85,-95.41 94.68,-91.85"/>
+<polygon fill="#56788c" stroke="#56788c" points="95.09,-94.28 101.26,-90.16 93.87,-89.53 95.09,-94.28"/>
+</g>
+<!-- expired -->
+<g id="node5" class="node">
+<title>expired</title>
+<path fill="#e7f7f6" stroke="#8ababf" d="M169.54,-36C169.54,-36 121.75,-36 121.75,-36 115.75,-36 109.75,-30 109.75,-24 109.75,-24 109.75,-12 109.75,-12 109.75,-6 115.75,0 121.75,0 121.75,0 169.54,0 169.54,0 175.54,0 181.54,-6 181.54,-12 181.54,-12 181.54,-24 181.54,-24 181.54,-30 175.54,-36 169.54,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="145.64" y="-11.62" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#082945">expired</text>
+</g>
+<!-- held&#45;&gt;expired -->
+<g id="edge4" class="edge">
+<title>held&#45;&gt;expired</title>
+<path fill="none" stroke="#56788c" d="M50.48,-90.68C65.3,-78.69 85.18,-62.75 103,-49 106.3,-46.45 109.78,-43.81 113.25,-41.19"/>
+<polygon fill="#56788c" stroke="#56788c" points="114.53,-43.29 118.66,-37.13 111.59,-39.37 114.53,-43.29"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,36 @@
+/* 歷史訂單視圖（CPHistory）。配色只用 tokens.css 變數；class 一律 hi- 前綴。
+ * 卡片為四邊一致邊框，無單側裝飾細線或色條。動畫只用 transform／opacity。 */
+.hi-root { min-width: 0; max-width: 100%; }
+.hi-root .msg { overflow-wrap: anywhere; }
+
+.hi-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.hi-filter { min-height: 44px; min-width: 44px; padding: 8px 14px; }
+
+.hi-list { display: grid; gap: 12px; min-width: 0; }
+.hi-empty { margin: 16px 0; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+
+.hi-card { min-width: 0; display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); overflow-wrap: anywhere; }
+.hi-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.hi-title { margin: 0; font-size: 17px; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
+.hi-meta { margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: break-word; }
+
+.hi-seats { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.hi-seats li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; font-size: 14px; min-width: 0; }
+.hi-seat-label { font-weight: 800; }
+.hi-price { font-size: 13px; color: var(--muted); }
+
+.hi-total { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 16px; font-weight: 800; }
+.hi-sim { font-size: 12px; font-weight: 700; color: var(--muted); }
+.hi-cd { margin: 0; font-weight: 700; color: var(--warn); overflow-wrap: anywhere; }
+
+.hi-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.hi-actions .btn { min-height: 44px; }
+
+.hi-tickets { display: grid; gap: 10px; min-width: 0; }
+.hi-tickets:not([hidden]) { animation: hi-in 200ms var(--ease) both; }
+@keyframes hi-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 320px) {
+  .hi-card { padding: 12px; }
+  .hi-title { font-size: 16px; }
+}

@@ -1,0 +1,21 @@
+/* CinePass V4.1 正式前端｜配色與尺寸變數（唯一配色來源）。
+ * 採用 archive/v1（11:40:52 送審版）色票。日後若核定 v2（CP41-V 色票），只需換此檔的值。
+ * 規則：禁止卡片單側裝飾細線或色條（含單邊 border、單側 inset 陰影、單側 ::before/::after 色條）。 */
+:root {
+  --bg: #0b0a0c; --surface: #16141a; --surface-2: #1e1b23; --line: #3a3440; --line-soft: #2a262e;
+  --text: #f3ede2; --muted: #b3a99a;
+  --gold: #e8b04a; --gold-hi: #f2c166; --gold-fg: #1a1206;
+  --danger: #ff8a7a; --ok: #8fd49a; --warn: #ffd98a; --info: #9ec9ff; --focus: #ffcc33;
+  --sim-bg: #ffe08a; --sim-fg: #3a2a00;
+  --paper: #f3ede2; --paper-fg: #1a1612;
+  --seat-free-border: #6a6070; --seat-selected: #e8b04a; --seat-held: #f07a3a; --seat-mine: #8fd49a;
+  --seat-sold: #2a262e; --seat-sold-dot: #4a4452; --seat-unavail: #1b181f;
+  --screen-bg: linear-gradient(180deg, rgba(232,176,74,.6), rgba(232,176,74,.05)); --screen-fg: #f3ede2;
+  --paper-ok: #1d6b2c; --paper-mute: #5b5246; --paper-dim: #8a7f70; --paper-used: #cfc7b8;
+  --top-bg: #0e0c10; --seat-held-dark: #5a2c14; --seat-mine-fg: #0d2412; --seat-holding-bg: #17301c; --shade: rgba(10,10,13,.9);
+  --disabled-bg: #3a3440; --disabled-fg: #a79eb0;
+  --radius: 14px; --radius-sm: 10px;
+  --ease: cubic-bezier(.23, 1, .32, 1);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}

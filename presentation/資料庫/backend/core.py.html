@@ -1,0 +1,228 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><link rel="stylesheet" href="../../style.css"><title>backend/core.py ｜ CinePass</title></head><body><main><nav><a class="logo" href="../../index.html">CinePass <small>V4.1　回上台入口</small></a><div class="links"><a href="../../index.html#db">資料庫</a><a href="../../index.html#web">網站試用</a></div></nav><article class="sheet" id="top"><h1>backend/core.py</h1><div class="box src"><span class="stamp">Trial1445</span>以下示例以試包內層的完整 CinePass 目錄為準。此頁僅供查閱。　<a href="../原文/CinePass/backend/core.py" download>取用原檔 ↓</a></div><pre><code>&quot;&quot;&quot;One connection per transaction. The clock is sampled only after the write lock.&quot;&quot;&quot;
+import hashlib
+import sqlite3
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+
+from flask import current_app, g, request
+
+TAIPEI = timezone(timedelta(hours=8))
+COOKIE = &quot;cinepass_session&quot;
+MISSING_DURATION_MINUTES = 240
+_DURATION_HINT = f&quot;片長未填，暫以 {MISSING_DURATION_MINUTES} 分鐘計算，請補片長&quot;
+
+
+def effective_duration(minutes):
+    return MISSING_DURATION_MINUTES if minutes is None else minutes
+
+
+class Problem(Exception):
+    def __init__(self, status, code, message):
+        super().__init__(message)
+        self.status = status
+        self.code = code
+
+
+def fail(status, code, message):
+    raise Problem(status, code, message)
+
+
+def iso(seconds):
+    return datetime.fromtimestamp(seconds, TAIPEI).isoformat()
+
+
+def slot_key(hall, starts_at):
+    # Compare instants, including older rows with a different offset or precision.
+    return hall, datetime.fromisoformat(starts_at.replace(&quot;Z&quot;, &quot;+00:00&quot;))
+
+
+def _occupying(db, now):
+    &quot;&quot;&quot;Read under BEGIN IMMEDIATE. Disabling a show cannot release a live claim.&quot;&quot;&quot;
+    return db.execute(
+        &quot;&quot;&quot;WITH claims AS (
+               SELECT showtime_id, sum(status=&#x27;paid&#x27;) paid FROM orders
+               WHERE status=&#x27;paid&#x27; OR (status=&#x27;held&#x27; AND expires_at&gt;?) GROUP BY showtime_id
+           )
+           SELECT s.id,s.auditorium_id,s.starts_at,m.duration_minutes,c.paid,
+                  a.cinema_id,a.name hall_name,a.active hall_active
+           FROM showtimes s JOIN movies m ON m.id=s.movie_id
+           JOIN auditoriums a ON a.id=s.auditorium_id
+           LEFT JOIN claims c ON c.showtime_id=s.id
+           WHERE s.active=1 OR c.showtime_id IS NOT NULL&quot;&quot;&quot;, (now,)).fetchall()
+
+
+def occupied_starts(db, now):
+    &quot;&quot;&quot;For catalog identity checks only. Matching an ID never authorizes a sale.&quot;&quot;&quot;
+    owners = {}
+    for row in _occupying(db, now):
+        key = slot_key(row[&quot;auditorium_id&quot;], row[&quot;starts_at&quot;])
+        owners.setdefault(key, set()).add(row[&quot;id&quot;])
+    return owners
+
+
+def slot_conflict():
+    fail(409, &quot;showtime_conflict&quot;,
+         f&quot;同一影廳在此開演時間已有其他啟用場次、已售票或有效保留，請洽管理員調整場次。若{_DURATION_HINT}&quot;)
+
+
+@dataclass(frozen=True)
+class _Slot:
+    id: int
+    hall: int
+    start: datetime
+    end: datetime
+    estimated: bool
+    # None = no live orders, zero = held only, positive = paid orders.
+    paid: int | None
+
+
+def _intervals(db, now, *, selling=False):
+    &quot;&quot;&quot;Only sales group legacy IDs by exact trimmed name within one cinema.
+    Scheduling and catalog identity continue to use the original auditorium IDs.
+    &quot;&quot;&quot;
+    halls = {}
+    for row in _occupying(db, now):
+        hall, start = slot_key(row[&quot;auditorium_id&quot;], row[&quot;starts_at&quot;])
+        minutes = row[&quot;duration_minutes&quot;]
+        estimated = not isinstance(minutes, int) or minutes &lt;= 0
+        try:
+            end = start + timedelta(minutes=MISSING_DURATION_MINUTES if estimated else minutes)
+        except OverflowError:
+            fail(400, &quot;invalid_time&quot;, &quot;片長與開演時間超出可表示範圍&quot;)
+        slot = _Slot(row[&quot;id&quot;], hall, start, end, estimated, row[&quot;paid&quot;])
+        key = hall
+        if selling:
+            if not row[&quot;hall_active&quot;] and slot.paid is None:
+                continue
+            key = (row[&quot;cinema_id&quot;], row[&quot;hall_name&quot;].strip())
+        halls.setdefault(key, []).append(slot)
+    return halls
+
+
+def _overlaps(slots, *, selling):
+    &quot;&quot;&quot;Half-open intervals. A later start at the exact finish is safe for known films.&quot;&quot;&quot;
+    slots.sort(key=lambda s: (s.start, s.id))
+    for i, first in enumerate(slots):
+        # A provisional end must not release an unknown film&#x27;s outstanding claims.
+        unresolved = selling and first.estimated and first.paid is not None
+        for j in range(i + 1, len(slots)):
+            second = slots[j]
+            if not unresolved and second.start &gt;= first.end:
+                break
+            yield first, second
+
+
+def require_free_hall(db, now, show_ids):
+    &quot;&quot;&quot;Check new or extended claims after reconciling the entire write batch.&quot;&quot;&quot;
+    if not show_ids:
+        return
+    for slots in _intervals(db, now).values():
+        for first, second in _overlaps(slots, selling=False):
+            if first.id not in show_ids and second.id not in show_ids:
+                continue
+            other = second if first.id in show_ids else first
+            hint = _DURATION_HINT if first.estimated or second.estimated else &quot;請調整時間或影廳&quot;
+            fail(409, &quot;showtime_conflict&quot;,
+                 f&quot;同一影廳時段重疊：場次 {other.id} 占用 &quot;
+                 f&quot;{other.start.astimezone(TAIPEI):%Y-%m-%d %H:%M} 至 &quot;
+                 f&quot;{other.end.astimezone(TAIPEI):%Y-%m-%d %H:%M}，{hint}&quot;)
+
+
+def pending_conflicts(db, now):
+    &quot;&quot;&quot;Live, read-only admin findings. No ticket credentials or customer data.&quot;&quot;&quot;
+    for slots in _intervals(db, now, selling=True).values():
+        for slot in slots:
+            if slot.estimated:
+                yield dict(status=&quot;待處理&quot;, auditorium_id=slot.hall, showtime_ids=[slot.id],
+                           reason=&quot;duration_missing&quot;, paid_orders=[slot.paid or 0])
+        for pair in _overlaps(slots, selling=True):
+            ordered = sorted(pair, key=lambda s: s.id)
+            issue = dict(status=&quot;待處理&quot;, auditorium_id=ordered[0].hall,
+                         showtime_ids=[s.id for s in ordered], reason=&quot;showtime_conflict&quot;,
+                         paid_orders=[s.paid or 0 for s in ordered])
+            if ordered[0].hall != ordered[1].hall:
+                issue[&quot;auditorium_ids&quot;] = [s.hall for s in ordered]
+            yield issue
+
+
+def sale_blocks(db, now):
+    &quot;&quot;&quot;Recompute inside the request&#x27;s write lock, even when the UI filtered out a peer.&quot;&quot;&quot;
+    return {sid: issue[&quot;reason&quot;] for issue in pending_conflicts(db, now)
+            for sid in issue[&quot;showtime_ids&quot;]}
+
+
+def reject_trigger(exc):
+    &quot;&quot;&quot;A guard in schema.sql fired: a defect or a damaged file, not a user conflict.&quot;&quot;&quot;
+    if getattr(exc, &quot;sqlite_errorname&quot;, &quot;&quot;) == &quot;SQLITE_CONSTRAINT_TRIGGER&quot;:
+        current_app.logger.error(&quot;SQLite guard %s&quot;, exc)
+        fail(500, &quot;integrity_violation&quot;, &quot;資料一致性檢查未通過，本次操作未寫入，請洽管理員&quot;)
+
+
+def require_unique_show(db, now, show_id):
+    reason = sale_blocks(db, now).get(show_id)
+    if reason == &quot;duration_missing&quot;:
+        fail(409, reason, &quot;此場片長待確認，暫停售票，請改選其他場次或查詢原訂單&quot;)
+    if reason:
+        fail(409, reason, &quot;影廳放映時段有衝突，暫停售票，請改選其他場次或查詢原訂單&quot;)
+
+
+def connection():
+    db = sqlite3.connect(current_app.config[&quot;DATABASE&quot;], timeout=10, isolation_level=None)
+    db.row_factory = sqlite3.Row
+    db.execute(&quot;PRAGMA foreign_keys=ON&quot;)
+    return db
+
+
+@contextmanager
+def transaction():
+    db = connection()
+    try:
+        with db:
+            db.execute(&quot;BEGIN IMMEDIATE&quot;)
+            now = current_app.config[&quot;CLOCK&quot;]()
+            g.now = now
+            yield db, now
+    finally:
+        db.close()
+
+
+def body():
+    try:
+        data = request.get_json()
+    except RecursionError:
+        fail(400, &quot;invalid_json&quot;, &quot;JSON 巢狀過深&quot;)
+    if not isinstance(data, dict):
+        fail(400, &quot;invalid_json&quot;, &quot;請傳入 JSON 物件&quot;)
+    return data
+
+
+def digest(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def session_digest():
+    return digest(request.cookies.get(COOKIE, &quot;&quot;))
+
+
+def current_user(db):
+    return db.execute(
+        &quot;&quot;&quot;SELECT u.id,u.username,u.role FROM sessions s JOIN users u ON u.id=s.user_id
+           WHERE s.digest=? AND s.expires_at&gt;? AND u.active=1&quot;&quot;&quot;,
+        (session_digest(), g.now),
+    ).fetchone()
+
+
+def require_user(db, admin=False):
+    user = current_user(db)
+    if not user:
+        fail(401, &quot;unauthorized&quot;, &quot;請先登入&quot;)
+    if admin and user[&quot;role&quot;] != &quot;admin&quot;:
+        fail(403, &quot;forbidden&quot;, &quot;限管理員操作&quot;)
+    return user
+
+
+def audit(db, now, user_id, action, detail):
+    db.execute(&quot;INSERT INTO audit_logs(user_id,created_at,action,detail) VALUES(?,?,?,?)&quot;,
+               (user_id, now, action, detail))
+</code></pre><footer><a href="#top">回本頁開頭</a><a href="../../index.html">回上台入口</a></footer></article></main></body></html>

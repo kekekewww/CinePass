@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>彩排站畫面重繪　獨立模擬資料 ｜ CinePass</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#06162d;color:#f5fbff;font:clamp(14px,1.1vw,21px)/1.45 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:2.5vh 4vw 2vh;gap:2vh;max-width:2180px;margin:auto}
+nav,footer,.controls,header,.jump,.info{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45em 1em}
+.brand{font-size:1.14em;color:#56f6ec}.brand span{font-weight:500;color:#d5eafa;margin-left:1.1em;font-size:.96em}
+a,button{color:#d6e6f7;text-decoration:none;cursor:pointer;font:inherit}
+a:hover{color:#56f6ec;text-decoration:underline}
+:focus-visible{outline:3px solid #ffd081;outline-offset:4px}
+section{display:flex;flex-direction:column;justify-content:center;gap:1.6vh;min-height:0}
+h1,p,figure{margin:0}
+h1{font-size:clamp(24px,2.3vw,48px);line-height:1.2;letter-spacing:.01em}
+header span{color:#b9d6ea}
+figure{text-align:center;min-height:0}
+img{display:block;width:100%;height:auto;max-height:66vh;object-fit:contain;cursor:zoom-in}
+.info{justify-content:center;gap:.6em 1.2em}
+.info strong{color:#56f6ec;font-size:1.15em;font-variant-numeric:tabular-nums}
+p{font-size:clamp(17px,1.4vw,28px);text-align:center;text-wrap:balance}
+footer{font-size:.92em;color:#bbd4ea}
+button{background:#153757;border:0;border-radius:9px;font-weight:650;padding:.47em 1em}
+button:hover{background:#245072}
+#next{background:#56f6ec;color:#06162d}
+#next:hover{background:#a9fff8}
+[hidden]{display:none!important}
+body.zoom main{display:block;padding:0;max-width:none}
+.zoom nav,.zoom header,.zoom footer,.zoom .info{display:none}
+.zoom section{display:block}
+.zoom img{height:100vh;height:100dvh;max-height:none;cursor:zoom-out}
+body.black{background:black}
+.black main{visibility:hidden}
+@media(min-width:860px) and (min-height:580px){main{height:100dvh;grid-template-rows:auto minmax(0,1fr) auto}section{display:grid;grid-template-rows:auto minmax(0,1fr) auto}img{height:100%;max-height:none}}
+@media(max-width:850px){main{padding:16px}nav,footer,header{justify-content:center;text-align:center}.brand span{margin-left:.6em}.controls,.jump{gap:12px;justify-content:center}.info{display:block}p{margin-top:8px}section{gap:3vh}.info{text-align:center}img{max-height:52vh}footer span{font-size:13px}.controls{order:-1}h1{width:100%}}
+@media(max-height:579px) and (orientation:landscape){img{max-height:50vh}main{padding:8px 2vw}p{font-size:15px}h1{font-size:19px}section{gap:1vh}}
+@media print{nav,footer{display:none}header span:after{content:"　彩排站畫面重繪　獨立模擬資料"}main{display:block;height:auto}section[hidden],section{display:block!important;break-after:page}img{height:auto;max-height:70vh}body,header span,.info strong{color:black;background:white}}
+</style></head><body>
+<main>
+<nav><strong class="brand">CinePass<span>彩排站畫面重繪　獨立模擬資料</span></strong><div class="jump"><a href="index.html#screens">回首頁</a><a href="demo.html#screens">示範卡</a><a href="講者資料/講者提示.html#screens">講者提示</a></div></nav>
+<section ><header><h1>選片與雙館場次</h1><span>Trial1445 同機試用版　／　隔離情境</span></header>
+<figure><img src="screens/01-home.png" alt="海報下方選定 12 月 17 日，兩館分列場次與票價。" title="按一下放大，再按一次還原"></figure>
+<div class="info"><strong>01 / 07</strong><p>《逆光航線》12 月 17 日晚場，大遠百 19:30 全票 300 元，FOCUS 20:00 全票 280 元。</p></div></section>
+<section hidden><header><h1>F8 還能選</h1><span>Trial1445 同機試用版　／　隔離情境</span></header>
+<figure><img src="screens/02-free.png" alt="F8 顯示空心外框，訂單欄尚未選座。" title="按一下放大，再按一次還原"></figure>
+<div class="info"><strong>02 / 07</strong><p>大遠百 19:30 場剩 77 位。F 排右側走道旁的 8 號座位只有外框，表示可以選。</p></div></section>
+<section hidden><header><h1>選座還沒保留</h1><span>Trial1445 同機試用版　／　隔離情境</span></header>
+<figure><img src="screens/03-selected.png" alt="座位圖中 F8 變成金色，右側列出一張全票。" title="按一下放大，再按一次還原"></figure>
+<div class="info"><strong>03 / 07</strong><p>訪客選了 F8，座位變成金色。此時還沒建立訂單，其他會員仍可先保留。</p></div></section>
+<section hidden><header><h1>F8 已由他人保留</h1><span>Trial1445 同機試用版　／　隔離情境</span></header>
+<figure><img src="screens/04-held.png" alt="F8 變成橘色斜紋，右側提示重新選座。" title="按一下放大，再按一次還原"></figure>
+<div class="info"><strong>04 / 07</strong><p>另一位會員先保留了 F8。訪客頁面同步後，F8 變成橘色斜紋，系統提示改選。</p></div></section>
+<section hidden><header><h1>F8 已售出</h1><span>Trial1445 同機試用版　／　隔離情境</span></header>
+<figure><img src="screens/05-sold.png" alt="F8 顯示已售出的深灰色符號。" title="按一下放大，再按一次還原"></figure>
+<div class="info"><strong>05 / 07</strong><p>先保留的會員完成模擬付款，F8 變成深灰色。票已售出，尚未核銷。</p></div></section>
+<section hidden><header><h1>窄螢幕上的改選提示</h1><span>Trial1445 同機試用版　／　隔離情境</span></header>
+<figure><img src="screens/06-mobile.png" alt="手機寬度模擬畫面，上方有改選提示，下方依館別排列場次。" title="按一下放大，再按一次還原"></figure>
+<div class="info"><strong>06 / 07</strong><p>頁首提醒 F8 已從選擇中移除。可以在原場改選其他座位，也能回到快速購票台換場。</p></div></section>
+<section hidden><header><h1>後台怎麼核對帳票？</h1><span>Trial1445 同機試用版　／　隔離情境</span></header>
+<figure><img src="screens/07-stats.png" alt="管理後台的模擬營收、訂單、票券與座位統計。" title="按一下放大，再按一次還原"></figure>
+<div class="info"><strong>07 / 07</strong><p>總覽列出 1 筆已付款訂單、1 張票、1 個已售座位。模擬營收 300 元，已核銷 0 張。</p></div></section>
+<footer><span>逾時接手與雙票核銷另案示範。本例未經異廠獨立驗證。</span><div class="controls"><button id="prev">← 上一張</button><button id="next">下一張 →</button><button id="full" title="按圖或 Esc 還原">放大圖片</button></div></footer></main>
+<script>
+const sections=[...document.querySelectorAll('section')], first=document.querySelector('#prev'),last=document.querySelector('#next'),full=document.querySelector('#full');
+let n=0;
+function show(k){n=(k+sections.length)%sections.length;sections.forEach((s,i)=>s.hidden=i!==n);first.textContent=n?'← 上一張':'← 最後一張';last.textContent=n===sections.length-1?'回第一張 ↺':'下一張 →';document.title=sections[n].querySelector('h1').textContent+' ｜ 彩排站畫面重繪　獨立模擬資料'}
+first.onclick=()=>show(n-1);last.onclick=()=>show(n+1);
+const zoom=()=>document.body.classList.toggle('zoom');
+full.onclick=zoom;
+document.querySelectorAll('img').forEach(im=>im.onclick=zoom);
+document.addEventListener('keydown',e=>{
+if(e.metaKey||e.ctrlKey||e.altKey)return;
+const key=e.key.toLowerCase();
+if(document.body.classList.contains('black')){document.body.classList.remove('black');e.preventDefault();return}
+if(key==='b')document.body.classList.add('black');
+else if(key==='escape')document.body.classList.remove('zoom');
+else if(key==='z')zoom();
+else if(key==='f')full.click();
+else if(['arrowright','pagedown','arrowdown'].includes(key)||(key===' '&&!e.target.closest('button,a')))show(n+1);
+else if(['arrowleft','pageup','arrowup'].includes(key))show(n-1);
+else if(key==='home')show(0);else if(key==='end')show(sections.length-1);
+else if(/^[1-7]$/.test(key))show(Number(key)-1);else return;
+e.preventDefault()});
+show(0);
+</script></body></html>

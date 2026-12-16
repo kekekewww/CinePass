@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><link rel="stylesheet" href="../../style.css"><title>backend/rollback_triggers_v1.sql ｜ CinePass</title></head><body><main><nav><a class="logo" href="../../index.html">CinePass <small>V4.1　回上台入口</small></a><div class="links"><a href="../../index.html#db">資料庫</a><a href="../../index.html#web">網站試用</a></div></nav><article class="sheet" id="top"><h1>backend/rollback_triggers_v1.sql</h1><div class="box src"><span class="stamp">Trial1445</span>以下示例以試包內層的完整 CinePass 目錄為準。此頁僅供查閱。　<a href="../原文/CinePass/backend/rollback_triggers_v1.sql" download>取用原檔 ↓</a></div><pre><code>-- Run on a stopped site&#x27;s database before opening it with RC2 or older code.
+-- Data and tables stay as they are. Starting the new version adds the guards again.
+BEGIN IMMEDIATE;
+DROP TRIGGER IF EXISTS price_show_fixed_v1;
+DROP TRIGGER IF EXISTS seat_hall_fixed_v1;
+DROP TRIGGER IF EXISTS show_hall_fixed_v1;
+DROP TRIGGER IF EXISTS show_seat_insert_v1;
+DROP TRIGGER IF EXISTS show_seat_state_v1;
+DROP TRIGGER IF EXISTS order_insert_v1;
+DROP TRIGGER IF EXISTS order_fixed_v1;
+DROP TRIGGER IF EXISTS order_state_v1;
+DROP TRIGGER IF EXISTS order_paid_v1;
+DROP TRIGGER IF EXISTS item_insert_v1;
+DROP TRIGGER IF EXISTS item_fixed_v1;
+DROP TRIGGER IF EXISTS payment_insert_v1;
+DROP TRIGGER IF EXISTS payment_fixed_v1;
+DROP TRIGGER IF EXISTS ticket_insert_v1;
+DROP TRIGGER IF EXISTS ticket_fixed_v1;
+DROP TRIGGER IF EXISTS price_show_fixed_insert_v1;
+DROP TRIGGER IF EXISTS seat_hall_fixed_insert_v1;
+DROP TRIGGER IF EXISTS show_hall_fixed_insert_v1;
+COMMIT;
+</code></pre><footer><a href="#top">回本頁開頭</a><a href="../../index.html">回上台入口</a></footer></article></main></body></html>
